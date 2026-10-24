@@ -3,6 +3,10 @@ __pycache__/
 *.pyc
 .env
 
+# Documents sources : partagés via OneDrive, pas via git (confidentialité / RGPD)
+data/raw/private/
+data/raw/pdf/*.pdf
+
 # Générés
 vectorstore/*
 !vectorstore/.gitkeep

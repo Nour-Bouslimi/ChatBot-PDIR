@@ -1,35 +1,219 @@
 # Inventaire des documents sources du chatbot.
 # Champs :
 #   id      : identifiant court unique
-#   type    : web | pdf
+#   type    : web | pdf | xlsx
 #   url     : (web) adresse de la page
-#   file    : (pdf) chemin relatif à data/raw/pdf/
+#   file    : (pdf/xlsx) chemin relatif à data/raw/
 #   public  : entrant | sortant | tous
-#   theme   : admission | visa | logement | bourses | stage | semestre | assurance | integration | reglement
+#   theme   : admission | visa | logement | bourses | stage | semestre | assurance | integration | reglement | contacts
 #   date    : date de consultation / version du document (AAAA-MM-JJ)
+#
+# Les fichiers pdf/xlsx ne sont pas dans git : les récupérer sur le OneDrive de l'équipe.
 
 sources:
-  - id: campusfrance-accueil
+  # ===================== Documents fournis par le PDIR =====================
+  - id: forum-international-2026
+    type: pdf
+    file: pdf/Forum International Version Finale.pdf
+    public: sortant
+    theme: semestre        # couvre aussi stage, bourses, formalités, contacts
+    date: 2026-10-01
+
+  - id: presentation-uqac
+    type: pdf
+    file: pdf/Présentation UQAC.pdf
+    public: sortant
+    theme: semestre
+    date: 2026-10-14
+
+  - id: conventions-stages
+    type: xlsx
+    file: private/Partenaires stages XS.xlsx   # données personnelles → anonymisé par load_stages_xlsx.py
+    public: sortant
+    theme: stage
+    date: 2026-10-24
+
+  # ============ UBE : mobilité sortante (liens cités dans le Forum) ============
+  - id: ube-mobilite-accueil
     type: web
-    url: https://www.campusfrance.org/fr
+    url: https://www.ube.fr/international-forthem/mobilite-etudiante/
+    public: sortant
+    theme: semestre
+    date: 2026-10-24
+
+  - id: ube-mobilite-etudes
+    type: web
+    url: https://www.ube.fr/international-forthem/mobilite-etudiante/quelle-mobilite-choisir/etudes/
+    public: sortant
+    theme: semestre
+    date: 2026-10-24
+
+  - id: ube-mobilite-stages
+    type: web
+    url: https://www.ube.fr/international-forthem/mobilite-etudiante/quelle-mobilite-choisir/stages/
+    public: sortant
+    theme: stage
+    date: 2026-10-24
+
+  - id: ube-sejours-courts
+    type: web
+    url: https://www.ube.fr/international-forthem/mobilite-etudiante/quelle-mobilite-choisir/sejours-courts/
+    public: sortant
+    theme: semestre
+    date: 2026-10-24
+
+  - id: ube-formalites
+    type: web
+    url: https://www.ube.fr/international-forthem/mobilite-etudiante/formalites-obligatoires/
+    public: sortant
+    theme: assurance
+    date: 2026-10-24
+
+  - id: ube-niveau-linguistique
+    type: web
+    url: https://www.ube.fr/international-forthem/mobilite-etudiante/niveau-linguistique/
+    public: sortant
+    theme: semestre
+    date: 2026-10-24
+
+  - id: ube-differences-culturelles
+    type: web
+    url: https://www.ube.fr/international-forthem/mobilite-etudiante/differences-culturelles/
+    public: sortant
+    theme: integration
+    date: 2026-10-24
+
+  - id: ube-aides-financieres
+    type: web
+    url: https://www.ube.fr/international-forthem/mobilite-etudiante/aides-financieres/
+    public: sortant
+    theme: bourses
+    date: 2026-10-24
+
+  - id: ube-forthem
+    type: web
+    url: https://www.ube.fr/international-forthem/
+    public: tous
+    theme: semestre
+    date: 2026-10-24
+
+  - id: ube-organigramme-pri
+    type: web
+    url: https://www.ube.fr/wp-content/uploads/2026/06/PRI_organigramme_pole_des_relations_internationales.pdf
+    public: tous
+    theme: contacts
+    date: 2026-10-24
+
+  # ================= Région Bourgogne-Franche-Comté =================
+  - id: region-bfc-mobilite
+    type: web
+    url: https://www.bourgognefranchecomte.fr/mobilite-internationale
+    public: sortant
+    theme: bourses
+    date: 2026-10-24
+
+  - id: agitateurs-mobilite
+    type: web
+    url: https://www.agitateursdemobilite.fr
+    public: sortant
+    theme: integration
+    date: 2026-10-24
+
+  # ================= Campus France (étudiants entrants) =================
+  - id: campusfrance-candidature
+    type: web
+    url: https://www.campusfrance.org/fr/candidature-enseignement-superieur-france
     public: entrant
     theme: admission
     date: 2026-10-24
 
-  # --- À COMPLÉTER : pages RI du site Polytech Dijon / UBE ---
-  # - id: polytech-ri-sortants
-  #   type: web
-  #   url: <URL de la page mobilité sortante>
-  #   public: sortant
-  #   theme: semestre
-  #   date: 2026-10-24
+  - id: campusfrance-visas
+    type: web
+    url: https://www.campusfrance.org/fr/visas-et-cartes-de-sejour
+    public: entrant
+    theme: visa
+    date: 2026-10-24
 
-  # --- À COMPLÉTER : règlement des études (durées de mobilité par année) ---
-  # - id: reglement-etudes
-  #   type: pdf
-  #   file: reglement_etudes_2026-2027.pdf
-  #   public: sortant
-  #   theme: reglement
-  #   date: 2026-09-01
+  - id: campusfrance-logement
+    type: web
+    url: https://www.campusfrance.org/fr/logement-etudiant-en-France
+    public: entrant
+    theme: logement
+    date: 2026-10-24
 
-  # --- À COMPLÉTER : présentations PDIR (PDF) ---
+  - id: campusfrance-bourses
+    type: web
+    url: https://www.campusfrance.org/fr/bourses-etudiants-etrangers
+    public: entrant
+    theme: bourses
+    date: 2026-10-24
+
+  - id: campusfrance-cout-etudes
+    type: web
+    url: https://www.campusfrance.org/fr/cout-etudes-superieures-france-frais-inscription
+    public: entrant
+    theme: admission
+    date: 2026-10-24
+
+  - id: campusfrance-budget
+    type: web
+    url: https://www.campusfrance.org/fr/preparer-budget-etudiant-France
+    public: entrant
+    theme: integration
+    date: 2026-10-24
+
+  - id: campusfrance-cvec
+    type: web
+    url: https://www.campusfrance.org/fr/les-10-choses-a-savoir-sur-la-contribution-vie-etudiante-et-de-campus-cvec-0
+    public: entrant
+    theme: admission
+    date: 2026-10-24
+
+  - id: campusfrance-checklist-arrivee
+    type: web
+    url: https://www.campusfrance.org/fr/check-list-etudiants-arrivee-sejour-france
+    public: entrant
+    theme: integration
+    date: 2026-10-24
+
+  - id: campusfrance-sante
+    type: web
+    url: https://www.campusfrance.org/fr/sante-securite-sociale-etudiants
+    public: entrant
+    theme: integration
+    date: 2026-10-24
+
+  - id: campusfrance-travail
+    type: web
+    url: https://www.campusfrance.org/fr/travail-etudiant
+    public: entrant
+    theme: integration
+    date: 2026-10-24
+
+  - id: campusfrance-banque
+    type: web
+    url: https://www.campusfrance.org/fr/ouvrir-un-compte-bancaire-en-france
+    public: entrant
+    theme: integration
+    date: 2026-10-24
+
+  - id: campusfrance-francais
+    type: web
+    url: https://www.campusfrance.org/fr/apprendre-langue-francaise
+    public: entrant
+    theme: integration
+    date: 2026-10-24
+
+  - id: campusfrance-handicap
+    type: web
+    url: https://www.campusfrance.org/fr/etudiant-situation-handicap-France
+    public: entrant
+    theme: integration
+    date: 2026-10-24
+
+  # ======================= MANQUANT (à trouver) =======================
+  # - Règlement des études Polytech Dijon (durées de mobilité obligatoires)
+  # - Pages UBE / Polytech pour les étudiants ENTRANTS (accueil, inscription)
+  # - CROUS Bourgogne-Franche-Comté (logement Dijon)
+  # - Erasmus+ : montants des bourses (Agence Erasmus+ France)
+  # - Validation VLS-TS / titre de séjour (site officiel du ministère)
