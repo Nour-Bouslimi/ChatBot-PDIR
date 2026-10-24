@@ -1,0 +1,16 @@
+# Ingestion
+pymupdf>=1.24
+trafilatura>=1.12
+pyyaml>=6.0
+
+# Indexation / recherche
+chromadb>=0.5
+rank-bm25>=0.2.2
+
+# LLM + embeddings (local)
+ollama>=0.3
+
+# API + interface
+fastapi>=0.110
+uvicorn>=0.29
+streamlit>=1.35

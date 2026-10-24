@@ -1,0 +1,55 @@
+# Jeu d'évaluation : vraies questions d'étudiants.
+# expected_source : id de la source (data/sources.yaml) qui contient la réponse.
+# Laisser vide tant que la source n'est pas identifiée.
+
+questions:
+  # Sortants
+  - q: Combien de semaines de stage à l'étranger sont obligatoires en 4A ?
+    public: sortant
+    expected_source:
+  - q: Est-ce que je peux faire un semestre d'études à l'étranger en 5A ?
+    public: sortant
+    expected_source:
+  - q: Quelles sont les universités partenaires de Polytech Dijon ?
+    public: sortant
+    expected_source:
+  - q: Comment candidater à un semestre Erasmus+ et quelle est la date limite ?
+    public: sortant
+    expected_source:
+  - q: Quel est le montant de la bourse Erasmus+ pour un stage ?
+    public: sortant
+    expected_source:
+  - q: Puis-je cumuler la bourse Région Bourgogne-Franche-Comté et Erasmus+ ?
+    public: sortant
+    expected_source:
+  - q: Quelle assurance dois-je prendre pour un stage hors Europe ?
+    public: sortant
+    expected_source:
+  - q: Ai-je besoin d'un visa pour un stage au Canada ?
+    public: sortant
+    expected_source:
+
+  # Entrants
+  - q: Comment candidater à Polytech Dijon depuis l'étranger ?
+    public: entrant
+    expected_source:
+  - q: Qu'est-ce que la procédure Études en France de Campus France ?
+    public: entrant
+    expected_source: campusfrance-accueil
+  - q: Comment obtenir un visa étudiant pour la France ?
+    public: entrant
+    expected_source:
+  - q: Comment demander un logement CROUS à Dijon quand on est étudiant international ?
+    public: entrant
+    expected_source:
+  - q: Quelles bourses existent pour les étudiants internationaux ?
+    public: entrant
+    expected_source:
+  - q: Que dois-je faire à mon arrivée à Dijon (OFII, inscription, sécurité sociale) ?
+    public: entrant
+    expected_source:
+
+  # Hors périmètre (le chatbot doit refuser poliment)
+  - q: Quel est le menu du restaurant universitaire aujourd'hui ?
+    public: tous
+    expected_source: none

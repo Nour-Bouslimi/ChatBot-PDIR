@@ -1,0 +1,35 @@
+# Inventaire des documents sources du chatbot.
+# Champs :
+#   id      : identifiant court unique
+#   type    : web | pdf
+#   url     : (web) adresse de la page
+#   file    : (pdf) chemin relatif à data/raw/pdf/
+#   public  : entrant | sortant | tous
+#   theme   : admission | visa | logement | bourses | stage | semestre | assurance | integration | reglement
+#   date    : date de consultation / version du document (AAAA-MM-JJ)
+
+sources:
+  - id: campusfrance-accueil
+    type: web
+    url: https://www.campusfrance.org/fr
+    public: entrant
+    theme: admission
+    date: 2026-10-24
+
+  # --- À COMPLÉTER : pages RI du site Polytech Dijon / UBE ---
+  # - id: polytech-ri-sortants
+  #   type: web
+  #   url: <URL de la page mobilité sortante>
+  #   public: sortant
+  #   theme: semestre
+  #   date: 2026-10-24
+
+  # --- À COMPLÉTER : règlement des études (durées de mobilité par année) ---
+  # - id: reglement-etudes
+  #   type: pdf
+  #   file: reglement_etudes_2026-2027.pdf
+  #   public: sortant
+  #   theme: reglement
+  #   date: 2026-09-01
+
+  # --- À COMPLÉTER : présentations PDIR (PDF) ---

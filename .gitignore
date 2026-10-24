@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+
+# Générés
+vectorstore/*
+!vectorstore/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
