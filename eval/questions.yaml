@@ -66,16 +66,16 @@ questions:
   - {id: 38, public: sortant, categorie: partenaires, q: "Dans quels pays puis-je effectuer mon stage ou ma mobilité académique ?", expected_source: [conventions-stages, forum-international-2026]}
   - {id: 39, public: sortant, categorie: partenaires, q: "Y a-t-il des partenaires spécifiques selon ma filière (Informatique, Matériaux, Électronique, Robotique) ?", expected_source: []}
   - {id: 40, public: sortant, categorie: partenaires, q: "Puis-je choisir une entreprise moi-même, ou dois-je passer par un partenaire de l'école ?", expected_source: []}
-  - {id: 41, public: sortant, categorie: partenaires, q: "Quels sont les doubles diplômes internationaux proposés par Polytech Dijon ?", expected_source: []}
+  - {id: 41, public: sortant, categorie: partenaires, q: "Quels sont les doubles diplômes internationaux proposés par Polytech Dijon ?", expected_source: [forum-international-2026, presentation-uqac, reglement-etudes-2026]}
 
   # --- Conditions et durée ---
-  - {id: 42, public: sortant, categorie: duree, q: "Quelle est la durée minimale obligatoire du stage de 4e année (assistant-ingénieur) ?", expected_source: [forum-international-2026], expected_answer: "3 à 4 mois"}
-  - {id: 43, public: sortant, categorie: duree, q: "Quelle est la durée requise pour la mobilité internationale obligatoire pour valider le diplôme ?", expected_source: [forum-international-2026], expected_answer: "4 mois minimum, stage ou semestre d'études"}
-  - {id: 44, public: sortant, categorie: duree, q: "À partir de quelle année du cursus puis-je partir en stage à l'étranger ?", expected_source: []}
-  - {id: 45, public: sortant, categorie: duree, q: "Puis-je partir en mobilité académique (semestre d'études) au lieu d'un stage ?", expected_source: []}
+  - {id: 42, public: sortant, categorie: duree, q: "Quelle est la durée minimale obligatoire du stage de 4e année (assistant-ingénieur) ?", expected_source: [reglement-etudes-2026, forum-international-2026], expected_answer: "3 à 4 mois"}
+  - {id: 43, public: sortant, categorie: duree, q: "Quelle est la durée requise pour la mobilité internationale obligatoire pour valider le diplôme ?", expected_source: [reglement-etudes-2026, forum-international-2026], expected_answer: "4 mois minimum, stage ou semestre d'études"}
+  - {id: 44, public: sortant, categorie: duree, q: "À partir de quelle année du cursus puis-je partir en stage à l'étranger ?", expected_source: [reglement-etudes-2026, forum-international-2026]}
+  - {id: 45, public: sortant, categorie: duree, q: "Puis-je partir en mobilité académique (semestre d'études) au lieu d'un stage ?", expected_source: [reglement-etudes-2026, forum-international-2026, ube-mobilite-etudes]}
 
   # --- Process et démarches ---
-  - {id: 46, public: sortant, categorie: procedure, q: "Quelle est la procédure pour valider mon stage à l'étranger ?", expected_source: []}
+  - {id: 46, public: sortant, categorie: procedure, q: "Quelle est la procédure pour valider mon stage à l'étranger ?", expected_source: [reglement-etudes-2026, forum-international-2026]}
   - {id: 47, public: sortant, categorie: procedure, q: "Comment et sur quelle plateforme faire signer sa convention de stage, et quand la déposer avant le départ ?", expected_source: []}
   - {id: 48, public: sortant, categorie: procedure, q: "Qui doit signer la convention de stage (école, entreprise, moi) ?", expected_source: []}
   - {id: 49, public: sortant, categorie: procedure, q: "Comment trouver un stage à l'étranger si je n'ai pas de contact ?", expected_source: []}
@@ -96,8 +96,8 @@ questions:
   - {id: 58, public: sortant, categorie: visa_assurance, q: "Dois-je informer l'école de mon adresse à l'étranger ?", expected_source: []}
 
   # --- Suivi et retour ---
-  - {id: 59, public: sortant, categorie: suivi, q: "Comment mon stage à l'étranger est-il évalué ou noté ?", expected_source: []}
-  - {id: 60, public: sortant, categorie: suivi, q: "Dois-je rendre un rapport de stage à mon retour ?", expected_source: []}
+  - {id: 59, public: sortant, categorie: suivi, q: "Comment mon stage à l'étranger est-il évalué ou noté ?", expected_source: [reglement-etudes-2026]}
+  - {id: 60, public: sortant, categorie: suivi, q: "Dois-je rendre un rapport de stage à mon retour ?", expected_source: [reglement-etudes-2026]}
   - {id: 61, public: sortant, categorie: suivi, q: "Qui contacter en cas de problème avec mon entreprise/université d'accueil à l'étranger ?", expected_source: []}
 
   # ============ Hors périmètre (le chatbot doit refuser poliment) ============

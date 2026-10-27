@@ -41,6 +41,25 @@ Ce n'est **pas une erreur de recherche** : l'information n'est dans aucune sourc
 
 Les deux plages se touchent : **un seuil sur le seul score vectoriel ne permet pas de détecter les questions hors périmètre de façon fiable** (`min_score: 0.3` de `config.yaml` ne bloquerait rien ; un seuil vers 0,53 rejetterait des questions légitimes). → À combiner avec BM25 (recherche hybride, aucun mot de « menu du restaurant » dans les sources) et avec la consigne de refus du LLM.
 
+## Essai 2 — ajout du règlement des études Polytech 2026 (2026-10-27)
+
+Changements : + source `reglement-etudes-2026` (124 chunks), chunker amélioré (numéros de page « N/M » retirés, phrases PDF recollées) → **1 475 chunks** ; 6 questions FAQ supplémentaires évaluées (Q41, Q44, Q45, Q46, Q59, Q60), règlement ajouté aux sources attendues de Q42-Q43.
+
+| Métrique | Essai 1 (20 questions) | Essai 2 (26 questions) |
+|---|---|---|
+| hit@1 | 55 % | **65 %** |
+| hit@5 | 95 % | **96 %** (25/26) |
+| MRR | 0,70 | **0,77** |
+| Score min. d'une bonne réponse | 0,544 | 0,548 |
+| Score max. hors périmètre | 0,526 | 0,506 |
+
+- Q42 (durée du stage de 4e année) : rang 2 → **rang 1** (score 0,586 → 0,706).
+- Nouvelles questions : Q41, Q44, Q59, Q60 au rang 1 ; Q45 rang 2 ; Q46 rang 5.
+- Q12 (date de rentrée) toujours absente : l'information est sur `polytech.ube.fr`, pas encore indexé.
+- Questions FAQ **non couvertes** par les sources actuelles (non évaluées) : Q47-Q48 (plateforme et signataires de la convention), Q50 (validation du sujet), Q58 (adresse à l'étranger).
+
+Détail : `eval/results/retrieval_vector_2026-10-27_reglement.json`.
+
 ## Pistes
 
 - Comparer chunk_size 500 / 800 (réindexation ~14 min par essai).
