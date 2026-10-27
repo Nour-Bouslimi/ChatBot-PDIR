@@ -6,6 +6,11 @@ llm:
 embeddings:
   model: bge-m3
 
+vision:
+  model: qwen2.5vl:7b       # lecture des tableaux en image ; qwen2.5vl:3b si trop lent (GPU 4 Go)
+  dpi: 150                  # résolution du rendu des pages PDF (200 dpi dépasse le contexte par défaut)
+  num_ctx: 8192             # taille du contexte : l'image + la consigne + la réponse doivent y tenir
+
 chunking:
   chunk_size: 800           # caractères
   chunk_overlap: 150

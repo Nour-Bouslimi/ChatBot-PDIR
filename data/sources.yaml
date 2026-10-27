@@ -3,7 +3,8 @@
 #   id      : identifiant court unique
 #   type    : web | pdf | xlsx
 #   url     : (web) adresse de la page
-#   file    : (pdf/xlsx) chemin relatif à data/raw/
+#   file    : (pdf/xlsx) chemin relatif à data/raw/ — fichier local
+#             (un pdf avec `url` au lieu de `file` est téléchargé par scrape_web.py)
 #   public  : entrant | sortant | tous
 #   theme   : admission | visa | logement | bourses | stage | semestre | assurance | integration | reglement | contacts
 #   date    : date de consultation / version du document (AAAA-MM-JJ)
@@ -13,13 +14,16 @@
 sources:
   # ===================== Documents fournis par le PDIR =====================
   - id: forum-international-2026
+    title: "Forum International 2026 – Partir à l'étranger avec Polytech Dijon"
     type: pdf
     file: pdf/Forum International Version Finale.pdf
     public: sortant
     theme: semestre        # couvre aussi stage, bourses, formalités, contacts
     date: 2026-10-01
+    image_pages: [16, 17, 18, 19]   # tableaux Erasmus+ en image → extract_tables.py
 
   - id: presentation-uqac
+    title: "Présentation de l'UQAC (Université du Québec à Chicoutimi) – Mobilités 2026-2027"
     type: pdf
     file: pdf/Présentation UQAC.pdf
     public: sortant
@@ -98,7 +102,8 @@ sources:
     date: 2026-10-24
 
   - id: ube-organigramme-pri
-    type: web
+    title: "Organigramme du Pôle des Relations internationales de l'UBE"
+    type: pdf
     url: https://www.ube.fr/wp-content/uploads/2026/06/PRI_organigramme_pole_des_relations_internationales.pdf
     public: tous
     theme: contacts
@@ -211,9 +216,229 @@ sources:
     theme: integration
     date: 2026-10-24
 
+  - id: campusfrance-validation-visa
+    type: web
+    url: https://www.campusfrance.org/fr/comment-valider-votre-visa-long-sejour-a-votre-arrivee-en-france
+    public: entrant
+    theme: visa
+    date: 2026-10-27
+
+  # ================= UBE : étudiants entrants (pages web) =================
+  - id: ube-venir-en-echange
+    type: web
+    url: https://www.ube.fr/international-forthem/etudiants-internationaux/venir-en-echange/
+    public: entrant
+    theme: admission       # aussi : visa, logement, santé, arrivée, contacts (texte très détaillé)
+    date: 2026-10-27
+
+  - id: ube-obtenir-un-diplome
+    type: web
+    url: https://www.ube.fr/international-forthem/etudiants-internationaux/obtenir-un-diplome/
+    public: entrant
+    theme: admission       # aussi : niveau de français, budget, visa, logement
+    date: 2026-10-27
+
+  - id: ube-je-depose-ma-candidature
+    type: web
+    url: https://www.ube.fr/international-forthem/etudiants-internationaux/obtenir-un-diplome/je-depose-ma-candidature/
+    public: entrant
+    theme: admission
+    date: 2026-10-27
+
+  - id: ube-je-minscris
+    type: web
+    url: https://www.ube.fr/international-forthem/etudiants-internationaux/obtenir-un-diplome/je-minscris-a-luniversite/
+    public: entrant
+    theme: admission       # frais d'inscription
+    date: 2026-10-27
+
+  - id: ube-sante-internationaux
+    type: web
+    url: https://www.ube.fr/international-forthem/etudiants-internationaux/sante/
+    public: entrant
+    theme: integration
+    date: 2026-10-27
+
+  - id: ube-integration
+    type: web
+    url: https://www.ube.fr/international-forthem/integration/
+    public: entrant
+    theme: integration     # ESN InsiDijon, buddy, cours de français (CIEF)
+    date: 2026-10-27
+
+  - id: ube-se-loger
+    type: web
+    url: https://www.ube.fr/se-loger/
+    public: tous
+    theme: logement
+    date: 2026-10-27
+
+  - id: ube-financer-ses-etudes
+    type: web
+    url: https://www.ube.fr/espace-etudiant/financer-ses-etudes/
+    public: tous
+    theme: bourses
+    date: 2026-10-27
+
+  - id: ube-calendrier
+    type: web
+    url: https://www.ube.fr/formation/calendrier-universitaire/
+    public: tous
+    theme: admission
+    date: 2026-10-27
+
+  # ============ PDF en ligne (à télécharger par scrape_web.py) ============
+  - id: ube-responsables-ri-composantes
+    title: "Responsables Relations internationales par composante de l'UBE"
+    type: pdf
+    url: https://www.ube.fr/wp-content/uploads/2026/09/PRI_responsables-ri-par-composante_FR.pdf
+    public: tous
+    theme: contacts        # doit contenir le contact RI de Polytech Dijon
+    date: 2026-10-27
+
+  - id: ube-fiche-information
+    title: "Fiche d'information de l'Université Bourgogne Europe (étudiants internationaux)"
+    type: pdf
+    url: https://www.ube.fr/wp-content/uploads/2026/06/PRI_Information-sheet_Universite-Bourgogne-Europe.pdf
+    public: entrant
+    theme: admission
+    date: 2026-10-27
+
+  - id: ube-journees-accueil
+    title: "Programme des journées d'accueil des étudiants internationaux – UBE"
+    type: pdf
+    url: https://www.ube.fr/wp-content/uploads/2026/07/PRI_programme-journees-d-accueil-s1_FR.pdf
+    public: entrant
+    theme: integration
+    date: 2026-10-27
+
+  - id: ube-sante-inscription-internationaux
+    title: "Santé : démarches d'inscription des étudiants internationaux – UBE"
+    type: pdf
+    url: https://www.ube.fr/wp-content/uploads/2026/06/PRI-sse-inscriptions-etudiants-internationux.pdf
+    public: entrant
+    theme: integration
+    date: 2026-10-27
+
+  - id: ube-pays-tuberculose
+    title: "Liste des pays concernés par le dépistage de la tuberculose – UBE"
+    type: pdf
+    url: https://www.ube.fr/wp-content/uploads/2026/09/PRI_sse_pays-tuberculose.pdf
+    public: entrant
+    theme: integration
+    date: 2026-10-27
+
+  - id: ube-francais-langue-officielle
+    title: "Pays où le français est langue officielle (dispense de test de français) – UBE"
+    type: pdf
+    url: https://www.ube.fr/wp-content/uploads/2026/02/PRI-francais-langue-officielle.pdf
+    public: entrant
+    theme: admission       # pays dispensés de test de français
+    date: 2026-10-27
+
+  - id: ube-guide-studapart
+    title: "Guide Studapart : trouver un logement (partenaire de l'UBE)"
+    type: pdf
+    url: https://www.ube.fr/wp-content/uploads/2026/07/PRI_guide-studapart-fr.pdf
+    public: entrant
+    theme: logement
+    date: 2026-10-27
+
+  - id: guide-logement-bfc
+    title: "Guide logement jeunes Bourgogne-Franche-Comté"
+    type: pdf
+    url: https://jeunes-bfc.fr/livrets/Guide-logement-BFC.pdf
+    public: tous
+    theme: logement
+    date: 2026-10-27
+
+  - id: campusfrance-fiche-dijon
+    title: "Campus France : fiche ville Dijon"
+    type: pdf
+    url: https://ressources.campusfrance.org/pratique/villes/fr/Dijon_fr.pdf
+    public: entrant
+    theme: integration
+    date: 2026-10-27
+
+  # ================= CROUS Bourgogne-Franche-Comté / vie étudiante =================
+  - id: crous-accueil-internationaux
+    type: web
+    url: https://www.crous-bfc.fr/etudes-internationales/accueil-des-etudiants-internationaux/
+    public: entrant
+    theme: integration
+    date: 2026-10-27
+
+  - id: crous-se-loger-en-france
+    type: web
+    url: https://www.crous-bfc.fr/etudes-internationales/se-loger-en-france/
+    public: entrant
+    theme: logement
+    date: 2026-10-27
+
+  - id: crous-venir-etudier
+    type: web
+    url: https://www.crous-bfc.fr/etudes-internationales/venir-etudier-en-france/
+    public: entrant
+    theme: admission
+    date: 2026-10-27
+
+  - id: crous-je-cherche-un-logement
+    type: web
+    url: https://www.crous-bfc.fr/se-loger/je-cherche-un-logement/
+    public: tous
+    theme: logement        # demande via DSE, boursier ou non
+    date: 2026-10-27
+
+  - id: crous-liste-logements
+    type: web
+    url: https://www.crous-bfc.fr/se-loger/liste-de-nos-logements/
+    public: tous
+    theme: logement        # résidences de Dijon
+    date: 2026-10-27
+
+  - id: crous-logements-hors-residences
+    type: web
+    url: https://www.crous-bfc.fr/se-loger/logements-hors-des-residences-crous-plusieurs-formules-possibles-pour-les-etudiants/
+    public: tous
+    theme: logement
+    date: 2026-10-27
+
+  - id: crous-courts-sejours
+    type: web
+    url: https://www.crous-bfc.fr/se-loger/hebergement-courts-sejours-des-logements-a-tarif-crous-pour-une-courte-duree/
+    public: entrant
+    theme: logement        # utile pour les étudiants en échange d'un semestre
+    date: 2026-10-27
+
+  - id: crous-aides-logement-caution
+    type: web
+    url: https://www.crous-bfc.fr/bourses-et-aides-financieres/ai-je-droit-a-dautres-aides/loyer-caution-locative-differentes-aides-financieres-possibles/
+    public: tous
+    theme: logement        # APL/CAF, Visale
+    date: 2026-10-27
+
+  - id: crous-demande-bourse-dse
+    type: web
+    url: https://www.crous-bfc.fr/bourses-et-aides-financieres/faire-une-demande-de-bourse/
+    public: tous
+    theme: bourses         # DSE ; utile aussi aux sortants (aide AMI réservée aux boursiers)
+    date: 2026-10-27
+
+  - id: crous-contacts
+    type: web
+    url: https://www.crous-bfc.fr/contacts/
+    public: tous
+    theme: contacts
+    date: 2026-10-27
+
+  - id: messervices-faq
+    type: web
+    url: https://messervices.etudiant.gouv.fr/page/faq
+    public: tous
+    theme: bourses         # FAQ DSE / bourses / logement
+    date: 2026-10-27
+
   # ======================= MANQUANT (à trouver) =======================
-  # - Règlement des études Polytech Dijon (durées de mobilité obligatoires)
-  # - Pages UBE / Polytech pour les étudiants ENTRANTS (accueil, inscription)
-  # - CROUS Bourgogne-Franche-Comté (logement Dijon)
-  # - Erasmus+ : montants des bourses (Agence Erasmus+ France)
-  # - Validation VLS-TS / titre de séjour (site officiel du ministère)
+  # - Règlement des études Polytech Dijon (durées de mobilité obligatoires) → demander au PDIR
+  # - Pages propres à Polytech Dijon (ube.fr ne mentionne pas Polytech)
+  # - Erasmus+ : montants des bourses (vérifier d'abord le Forum, p.15-20)
