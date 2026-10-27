@@ -9,6 +9,8 @@ Usage :
     python -m src.indexing.build_index
 """
 import json
+import shutil
+import sys
 import time
 from pathlib import Path
 
@@ -24,6 +26,21 @@ BATCH = 32
 # Champs du chunk conservés comme métadonnées Chroma (le texte est stocké à part)
 META_KEYS = ["source_id", "public", "theme", "page", "url", "date", "title", "section",
              "pays", "annee", "niveau", "specialite"]
+
+
+def reset_store(path: Path) -> None:
+    """Vide entièrement le dossier de l'index (sauf .gitkeep).
+    client.delete_collection() laisse sur le disque le dossier de vecteurs de l'ancienne
+    collection : sans ce nettoyage, ces restes s'accumulent à chaque reconstruction."""
+    path.mkdir(parents=True, exist_ok=True)
+    for item in path.iterdir():
+        if item.name == ".gitkeep":
+            continue
+        try:
+            shutil.rmtree(item) if item.is_dir() else item.unlink()
+        except PermissionError:
+            sys.exit(f"✗ Impossible de supprimer {item} : fichier ouvert ailleurs "
+                     "(SQLite Viewer, notebook…). Fermez-le puis relancez.")
 
 
 def to_metadata(chunk: dict) -> dict:
@@ -43,11 +60,8 @@ def main() -> None:
     model = cfg["embeddings"]["model"]
     chunks = [json.loads(l) for l in CHUNKS.read_text(encoding="utf-8").splitlines()]
 
+    reset_store(Path(cfg["paths"]["vectorstore"]))   # repart d'un index vide
     client = chromadb.PersistentClient(path=cfg["paths"]["vectorstore"])
-    try:
-        client.delete_collection(COLLECTION)   # repart d'un index vide
-    except Exception:
-        pass                                   # première construction : rien à supprimer
     collection = client.create_collection(
         COLLECTION,
         metadata={"hnsw:space": "cosine", "embedding_model": model},
