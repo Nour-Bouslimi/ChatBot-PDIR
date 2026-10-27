@@ -13,7 +13,8 @@ Métriques :
 Usage :
     python -m eval.test_retrieval              # recherche vectorielle seule, k=5
     python -m eval.test_retrieval --k 10
-Les résultats détaillés sont enregistrés dans eval/results/retrieval_<mode>_<date>.json.
+    python -m eval.test_retrieval --tag reglement   # nomme l'essai (évite d'écraser un résultat du jour)
+Les résultats détaillés sont enregistrés dans eval/results/retrieval_<mode>_<date>[_<tag>].json.
 """
 import json
 import sys
@@ -68,6 +69,7 @@ def evaluate(search, k: int) -> dict:
 def main(args: list[str]) -> None:
     k = int(args[args.index("--k") + 1]) if "--k" in args else 5
     mode = args[args.index("--mode") + 1] if "--mode" in args else "vector"
+    tag = args[args.index("--tag") + 1] if "--tag" in args else ""
     res = evaluate(SEARCHERS[mode], k)
 
     for r in res["questions"]:
@@ -88,7 +90,7 @@ def main(args: list[str]) -> None:
               f"score le plus haut hors périmètre : {max_out:.3f}")
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    out = RESULTS_DIR / f"retrieval_{mode}_{date.today()}.json"
+    out = RESULTS_DIR / f"retrieval_{mode}_{date.today()}{'_' + tag if tag else ''}.json"
     out.write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Détails → {out}")
 
