@@ -67,7 +67,7 @@ def annee_etude(etape: str) -> str:
 
 # Fonctions de formatage des données
 def format_gratification(raw: str) -> str:
-    """La source ne précise ni la devise ni la périodicité : on reste prudent."""
+    """Montant mensuel en euros (confirmé par le PDIR le 2026-10-27)."""
     if not raw or "pas d" in raw.lower():
         return "non indemnisé"
     try:
@@ -75,8 +75,8 @@ def format_gratification(raw: str) -> str:
     except ValueError:
         return raw
     if montant < 100:
-        return f"{montant:g} (probablement un taux horaire, unité non précisée dans la source)"
-    return f"{montant:g} (devise et périodicité non précisées dans la source)"
+        return f"{montant:g} € par mois (montant inhabituellement bas, possible erreur de saisie)"
+    return f"{montant:g} € par mois"
 
 
 # Fonctions principales: load et conversion en chunks
@@ -154,23 +154,25 @@ def write_jsonl(path: Path, chunks: list[dict]) -> None:
         for c in chunks:
             f.write(json.dumps(c, ensure_ascii=False) + "\n")
 
-#cette fonction permet de vérifier les anomalies dans le dataframe, notamment les incohérences entre le pays et le pays de service, ainsi que les conventions avec le pays = FRANCE.
-def report_anomalies(df: pd.DataFrame) -> None:
-    diff = df[df["pays"] != df["pays_service"].str.upper()]
-    if len(diff):
-        print(f"  ⚠ {len(diff)} ligne(s) où 'Pays' ≠ 'Service d'accueil - Pays' :")
-        for _, r in diff.iterrows():
-            print(f"     {r.structure} ({r.ville}) : {r.pays} / {r.pays_service}")
-    france = (df["pays"] == "FRANCE").sum()
-    if france:
-        print(f"  ⚠ {france} convention(s) avec pays = FRANCE (stage non international ?)")
+#cette fonction corrige les incohérences entre le pays et le pays de service (erreurs de saisie confirmées par le PDIR), puis retire les conventions avec le pays = FRANCE.
+def corriger_anomalies(df: pd.DataFrame) -> pd.DataFrame:
+    pays_service = df["pays_service"].str.upper().replace(NOMS_PAYS)
+    diff = df["pays"] != pays_service
+    for _, r in df[diff].iterrows():
+        print(f"  ↻ pays corrigé : {r.structure} ({r.ville}) {r.pays} → {r.pays_service.upper()}")
+    df.loc[diff, "pays"] = pays_service[diff]
+
+    france = df["pays"] == "FRANCE"
+    if france.any():
+        print(f"  ✗ {france.sum()} convention(s) en France retirée(s) (pas une mobilité internationale)")
+    return df[~france].reset_index(drop=True)
 
 # Fonctions principales: main
 def main(path: Path) -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     df = load(path)
     print(f"✓ {len(df)} conventions lues depuis {path.name}")
-    report_anomalies(df)
+    df = corriger_anomalies(df)
 
     conv = convention_chunks(df)
     pays = pays_chunks(df)

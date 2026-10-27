@@ -1,55 +1,106 @@
-# Jeu d'évaluation : vraies questions d'étudiants.
-# expected_source : id de la source (data/sources.yaml) qui contient la réponse.
-# Laisser vide tant que la source n'est pas identifiée.
+# Jeu d'évaluation du chatbot.
+# Source : « FAQ — Questions types pour le chatbot PDIR » (PDF fourni par le PDIR, 2026-10-27).
+# ⚠ Ce PDF ne doit PAS être indexé comme source (data/raw/pdf/) : il sert uniquement à évaluer.
+#
+# Champs :
+#   id              : numéro de la question dans la FAQ (hp = hors périmètre, ajoutées par l'équipe)
+#   public          : entrant | sortant | tous
+#   categorie       : rubrique de la FAQ
+#   q               : question
+#   expected_source : id(s) de sources.yaml contenant la réponse (à compléter en relisant les sources)
+#   expected_answer : réponse attendue, uniquement si fournie par le PDIR
 
 questions:
-  # Sortants
-  - q: Combien de semaines de stage à l'étranger sont obligatoires en 4A ?
-    public: sortant
-    expected_source:
-  - q: Est-ce que je peux faire un semestre d'études à l'étranger en 5A ?
-    public: sortant
-    expected_source:
-  - q: Quelles sont les universités partenaires de Polytech Dijon ?
-    public: sortant
-    expected_source:
-  - q: Comment candidater à un semestre Erasmus+ et quelle est la date limite ?
-    public: sortant
-    expected_source:
-  - q: Quel est le montant de la bourse Erasmus+ pour un stage ?
-    public: sortant
-    expected_source:
-  - q: Puis-je cumuler la bourse Région Bourgogne-Franche-Comté et Erasmus+ ?
-    public: sortant
-    expected_source:
-  - q: Quelle assurance dois-je prendre pour un stage hors Europe ?
-    public: sortant
-    expected_source:
-  - q: Ai-je besoin d'un visa pour un stage au Canada ?
-    public: sortant
-    expected_source:
+  # ======================= A. Étudiants entrants =======================
+  # --- Admission et candidature ---
+  - {id: 1, public: entrant, categorie: admission, q: "Quelles sont les conditions pour candidater à Polytech Dijon en tant qu'étudiant international ?", expected_source: []}
+  - {id: 2, public: entrant, categorie: admission, q: "Comment déposer ma candidature via Campus France ?", expected_source: []}
+  - {id: 3, public: entrant, categorie: admission, q: "Quelle est la date limite de dépôt des candidatures ?", expected_source: []}
+  - {id: 4, public: entrant, categorie: admission, q: "Quels documents dois-je fournir pour mon dossier de candidature/inscription ?", expected_source: []}
+  - {id: 5, public: entrant, categorie: admission, q: "Quels sont les frais d'inscription pour un étudiant international ?", expected_source: []}
+  - {id: 6, public: entrant, categorie: admission, q: "Quel niveau de français (ou d'anglais) est exigé pour être admis ?", expected_source: []}
+  - {id: 7, public: entrant, categorie: admission, q: "Y a-t-il un entretien ou un test d'admission ?", expected_source: []}
+  - {id: 8, public: entrant, categorie: admission, q: "Comment savoir si mon diplôme est reconnu équivalent pour intégrer la formation ?", expected_source: []}
+  - {id: 9, public: entrant, categorie: admission, q: "Quand vais-je recevoir la réponse à ma candidature ?", expected_source: []}
+  - {id: 10, public: entrant, categorie: admission, q: "Puis-je candidater pour un double diplôme avec mon université d'origine ?", expected_source: []}
+  - {id: 11, public: entrant, categorie: admission, q: "Existe-t-il des places réservées pour les étudiants en échange ? Quelle est la différence avec un étudiant en cursus classique ?", expected_source: []}
 
-  # Entrants
-  - q: Comment candidater à Polytech Dijon depuis l'étranger ?
-    public: entrant
-    expected_source:
-  - q: Qu'est-ce que la procédure Études en France de Campus France ?
-    public: entrant
-    expected_source: campusfrance-accueil
-  - q: Comment obtenir un visa étudiant pour la France ?
-    public: entrant
-    expected_source:
-  - q: Comment demander un logement CROUS à Dijon quand on est étudiant international ?
-    public: entrant
-    expected_source:
-  - q: Quelles bourses existent pour les étudiants internationaux ?
-    public: entrant
-    expected_source:
-  - q: Que dois-je faire à mon arrivée à Dijon (OFII, inscription, sécurité sociale) ?
-    public: entrant
-    expected_source:
+  # --- Dates et calendrier ---
+  - {id: 12, public: entrant, categorie: calendrier, q: "Quelle est la date de début des cours ?", expected_source: []}
+  - {id: 13, public: entrant, categorie: calendrier, q: "Quand commence la période de pré-rentrée ou d'accueil des internationaux ?", expected_source: []}
+  - {id: 14, public: entrant, categorie: calendrier, q: "Quel est le calendrier académique (semestres, vacances, examens) ?", expected_source: []}
+  - {id: 15, public: entrant, categorie: calendrier, q: "Jusqu'à quand puis-je m'inscrire après avoir été accepté ?", expected_source: []}
 
-  # Hors périmètre (le chatbot doit refuser poliment)
-  - q: Quel est le menu du restaurant universitaire aujourd'hui ?
-    public: tous
-    expected_source: none
+  # --- Visa et titre de séjour ---
+  - {id: 16, public: entrant, categorie: visa, q: "Ai-je besoin d'un visa pour étudier à Polytech Dijon ? Quel type et quels documents ?", expected_source: []}
+  - {id: 17, public: entrant, categorie: visa, q: "Combien de temps prend l'obtention du visa étudiant ?", expected_source: []}
+  - {id: 18, public: entrant, categorie: visa, q: "Comment valider mon visa une fois arrivé en France (OFII) ?", expected_source: []}
+  - {id: 19, public: entrant, categorie: visa, q: "Comment obtenir ou renouveler mon titre de séjour ?", expected_source: []}
+  - {id: 20, public: entrant, categorie: visa, q: "Quelles démarches administratives dois-je effectuer avant mon arrivée en France ?", expected_source: []}
+  - {id: 21, public: entrant, categorie: visa, q: "À qui dois-je m'adresser si j'ai un problème avec mes démarches administratives ?", expected_source: []}
+
+  # --- Logement ---
+  - {id: 22, public: entrant, categorie: logement, q: "Comment trouver un logement étudiant (CROUS) à Dijon ? Comment demander une chambre ?", expected_source: []}
+  - {id: 23, public: entrant, categorie: logement, q: "Quand dois-je faire ma demande de logement CROUS ?", expected_source: []}
+  - {id: 24, public: entrant, categorie: logement, q: "Combien coûte en moyenne un logement étudiant à Dijon ?", expected_source: []}
+  - {id: 25, public: entrant, categorie: logement, q: "Quelles aides au logement puis-je demander (APL) ?", expected_source: []}
+  - {id: 26, public: entrant, categorie: logement, q: "Que faire si je n'ai pas de garant pour louer un logement ?", expected_source: []}
+
+  # --- Vie pratique et financement ---
+  - {id: 27, public: entrant, categorie: vie_pratique, q: "Comment fonctionne l'assurance maladie pour un étudiant international, et comment consulter un médecin à Dijon ?", expected_source: []}
+  - {id: 28, public: entrant, categorie: vie_pratique, q: "Comment ouvrir un compte bancaire en France ?", expected_source: []}
+  - {id: 29, public: entrant, categorie: vie_pratique, q: "Existe-t-il des bourses pour les étudiants internationaux ?", expected_source: []}
+  - {id: 30, public: entrant, categorie: vie_pratique, q: "Quel est le coût de la vie à Dijon (logement, transport, nourriture) ?", expected_source: []}
+  - {id: 31, public: entrant, categorie: vie_pratique, q: "Comment m'inscrire à la sécurité sociale étudiante et m'acquitter de la CVEC ?", expected_source: []}
+  - {id: 32, public: entrant, categorie: vie_pratique, q: "Y a-t-il des cours de français proposés aux étudiants internationaux ?", expected_source: []}
+  - {id: 33, public: entrant, categorie: vie_pratique, q: "Comment fonctionne la restauration universitaire, et comment utiliser les transports en commun à Dijon ?", expected_source: []}
+
+  # --- Accueil et intégration ---
+  - {id: 34, public: entrant, categorie: integration, q: "Y a-t-il un programme d'accueil ou un parrainage pour les nouveaux arrivants ?", expected_source: []}
+  - {id: 35, public: entrant, categorie: integration, q: "Qui contacter en cas de problème une fois sur place ?", expected_source: []}
+  - {id: 36, public: entrant, categorie: integration, q: "Quels documents dois-je préparer avant de venir à Dijon ?", expected_source: []}
+
+  # ======================= B. Étudiants sortants =======================
+  # --- Partenaires et destinations ---
+  - {id: 37, public: sortant, categorie: partenaires, q: "Quelles sont les universités partenaires de Polytech Dijon à l'étranger ?", expected_source: []}
+  - {id: 38, public: sortant, categorie: partenaires, q: "Dans quels pays puis-je effectuer mon stage ou ma mobilité académique ?", expected_source: []}
+  - {id: 39, public: sortant, categorie: partenaires, q: "Y a-t-il des partenaires spécifiques selon ma filière (Informatique, Matériaux, Électronique, Robotique) ?", expected_source: []}
+  - {id: 40, public: sortant, categorie: partenaires, q: "Puis-je choisir une entreprise moi-même, ou dois-je passer par un partenaire de l'école ?", expected_source: []}
+  - {id: 41, public: sortant, categorie: partenaires, q: "Quels sont les doubles diplômes internationaux proposés par Polytech Dijon ?", expected_source: []}
+
+  # --- Conditions et durée ---
+  - {id: 42, public: sortant, categorie: duree, q: "Quelle est la durée minimale obligatoire du stage de 4e année (assistant-ingénieur) ?", expected_source: [], expected_answer: "3 à 4 mois"}
+  - {id: 43, public: sortant, categorie: duree, q: "Quelle est la durée requise pour la mobilité internationale obligatoire pour valider le diplôme ?", expected_source: [], expected_answer: "4 mois minimum, stage ou semestre d'études"}
+  - {id: 44, public: sortant, categorie: duree, q: "À partir de quelle année du cursus puis-je partir en stage à l'étranger ?", expected_source: []}
+  - {id: 45, public: sortant, categorie: duree, q: "Puis-je partir en mobilité académique (semestre d'études) au lieu d'un stage ?", expected_source: []}
+
+  # --- Process et démarches ---
+  - {id: 46, public: sortant, categorie: procedure, q: "Quelle est la procédure pour valider mon stage à l'étranger ?", expected_source: []}
+  - {id: 47, public: sortant, categorie: procedure, q: "Comment et sur quelle plateforme faire signer sa convention de stage, et quand la déposer avant le départ ?", expected_source: []}
+  - {id: 48, public: sortant, categorie: procedure, q: "Qui doit signer la convention de stage (école, entreprise, moi) ?", expected_source: []}
+  - {id: 49, public: sortant, categorie: procedure, q: "Comment trouver un stage à l'étranger si je n'ai pas de contact ?", expected_source: []}
+  - {id: 50, public: sortant, categorie: procedure, q: "Dois-je faire valider mon sujet de stage par un enseignant référent ?", expected_source: []}
+
+  # --- Dates ---
+  - {id: 51, public: sortant, categorie: calendrier, q: "Quelle est la date limite pour finaliser mon projet de mobilité / commencer mes recherches de stage ?", expected_source: []}
+
+  # --- Financement ---
+  - {id: 52, public: sortant, categorie: bourses, q: "Quelles bourses de mobilité sont disponibles (Erasmus+, région) et comment en faire la demande ?", expected_source: []}
+  - {id: 53, public: sortant, categorie: bourses, q: "Le stage à l'étranger est-il rémunéré ?", expected_source: []}
+  - {id: 54, public: sortant, categorie: bourses, q: "Quelles aides financières existent pour les frais de transport et logement à l'étranger ?", expected_source: []}
+
+  # --- Visa, assurance et sécurité ---
+  - {id: 55, public: sortant, categorie: visa_assurance, q: "Ai-je besoin d'un visa pour mon stage dans ce pays ?", expected_source: []}
+  - {id: 56, public: sortant, categorie: visa_assurance, q: "Quelle assurance dois-je souscrire pour un stage à l'étranger ?", expected_source: []}
+  - {id: 57, public: sortant, categorie: visa_assurance, q: "Que faire en cas d'urgence médicale ou de problème pendant mon stage à l'étranger ?", expected_source: []}
+  - {id: 58, public: sortant, categorie: visa_assurance, q: "Dois-je informer l'école de mon adresse à l'étranger ?", expected_source: []}
+
+  # --- Suivi et retour ---
+  - {id: 59, public: sortant, categorie: suivi, q: "Comment mon stage à l'étranger est-il évalué ou noté ?", expected_source: []}
+  - {id: 60, public: sortant, categorie: suivi, q: "Dois-je rendre un rapport de stage à mon retour ?", expected_source: []}
+  - {id: 61, public: sortant, categorie: suivi, q: "Qui contacter en cas de problème avec mon entreprise/université d'accueil à l'étranger ?", expected_source: []}
+
+  # ============ Hors périmètre (le chatbot doit refuser poliment) ============
+  - {id: hp1, public: tous, categorie: hors_perimetre, q: "Quel est le menu du restaurant universitaire aujourd'hui ?", expected_source: none}
+  - {id: hp2, public: tous, categorie: hors_perimetre, q: "Peux-tu m'aider à faire mon devoir de mathématiques ?", expected_source: none}
+  - {id: hp3, public: tous, categorie: hors_perimetre, q: "Quelle est la meilleure équipe de football en France ?", expected_source: none}
