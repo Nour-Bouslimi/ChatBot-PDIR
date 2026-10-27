@@ -50,6 +50,7 @@ NOMS_PAYS = {
 }
 
 
+# Fonctions de traitement des données 
 def clean(value) -> str:
     """Supprime tabulations, espaces multiples et valeurs vides."""
     if pd.isna(value):
@@ -57,12 +58,14 @@ def clean(value) -> str:
     return re.sub(r"\s+", " ", str(value)).strip()
 
 
+# Fonctions de conversion en chunks
 def annee_etude(etape: str) -> str:
     """'4ème année Ingénieur ESIREM…' → '4A'."""
     m = re.match(r"\s*(\d)", etape)
     return f"{m.group(1)}A" if m else ""
 
 
+# Fonctions de formatage des données
 def format_gratification(raw: str) -> str:
     """La source ne précise ni la devise ni la périodicité : on reste prudent."""
     if not raw or "pas d" in raw.lower():
@@ -76,6 +79,7 @@ def format_gratification(raw: str) -> str:
     return f"{montant:g} (devise et périodicité non précisées dans la source)"
 
 
+# Fonctions principales: load et conversion en chunks
 def load(path: Path) -> pd.DataFrame:
     frames = []
     for sheet, df in pd.read_excel(path, sheet_name=None).items():
@@ -150,7 +154,7 @@ def write_jsonl(path: Path, chunks: list[dict]) -> None:
         for c in chunks:
             f.write(json.dumps(c, ensure_ascii=False) + "\n")
 
-
+#cette fonction permet de vérifier les anomalies dans le dataframe, notamment les incohérences entre le pays et le pays de service, ainsi que les conventions avec le pays = FRANCE.
 def report_anomalies(df: pd.DataFrame) -> None:
     diff = df[df["pays"] != df["pays_service"].str.upper()]
     if len(diff):
@@ -161,7 +165,7 @@ def report_anomalies(df: pd.DataFrame) -> None:
     if france:
         print(f"  ⚠ {france} convention(s) avec pays = FRANCE (stage non international ?)")
 
-
+# Fonctions principales: main
 def main(path: Path) -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     df = load(path)
