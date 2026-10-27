@@ -40,9 +40,16 @@ def clean_text(text: str) -> str:
     return text.strip()
 
 
+def join_broken_lines(text: str) -> str:
+    """Recolle les phrases coupées par la mise en page d'un PDF (« la durée↵minimale de stage »).
+    Une ligne est recollée à la suivante si elle ne finit pas par une ponctuation et que la
+    suivante commence par une minuscule : les titres et les puces restent sur leur ligne."""
+    return re.sub(r"(?<=[^\s.:;!?…])[ \t]*\n[ \t]*(?=[a-zàâçéèêëîïôûùüÿœæ(])", " ", text)
+
+
 def remove_repeated_lines(pages: list[dict]) -> list[dict]:
     """Retire les en-têtes/pieds de page répétés (ex. « Forum International · Polytech Dijon »)
-    et les numéros de page seuls sur leur ligne."""
+    et les numéros de page seuls sur leur ligne (« 5 » ou « 5/27 »)."""
     if len(pages) < 5:
         return pages
     counts = Counter(
@@ -52,7 +59,7 @@ def remove_repeated_lines(pages: list[dict]) -> list[dict]:
     for p in pages:
         lines = [
             l for l in p["text"].splitlines()
-            if l.strip() not in repeated and not re.fullmatch(r"\s*\d{1,3}\s*", l)
+            if l.strip() not in repeated and not re.fullmatch(r"\s*\d{1,3}(\s*/\s*\d{1,3})?\s*", l)
         ]
         p["text"] = "\n".join(lines)
     return pages
@@ -150,7 +157,7 @@ def chunks_from_pages(src: dict, data: dict, size: int, overlap: int, skip_pages
     for p in pages:
         if p["page"] in skip_pages:
             continue
-        text = clean_text(p["text"])
+        text = join_broken_lines(clean_text(p["text"]))
         if len(text) < MIN_CHARS:
             continue
         for i, part in enumerate(split_text(text, size, overlap)):
