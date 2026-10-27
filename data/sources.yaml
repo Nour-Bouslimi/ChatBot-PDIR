@@ -14,6 +14,7 @@
 sources:
   # ===================== Documents fournis par le PDIR =====================
   - id: forum-international-2026
+    title: "Forum International 2026 – Partir à l'étranger avec Polytech Dijon"
     type: pdf
     file: pdf/Forum International Version Finale.pdf
     public: sortant
@@ -22,6 +23,7 @@ sources:
     image_pages: [16, 17, 18, 19]   # tableaux Erasmus+ en image → extract_tables.py
 
   - id: presentation-uqac
+    title: "Présentation de l'UQAC (Université du Québec à Chicoutimi) – Mobilités 2026-2027"
     type: pdf
     file: pdf/Présentation UQAC.pdf
     public: sortant
@@ -100,6 +102,7 @@ sources:
     date: 2026-10-24
 
   - id: ube-organigramme-pri
+    title: "Organigramme du Pôle des Relations internationales de l'UBE"
     type: pdf
     url: https://www.ube.fr/wp-content/uploads/2026/06/PRI_organigramme_pole_des_relations_internationales.pdf
     public: tous
@@ -286,6 +289,7 @@ sources:
 
   # ============ PDF en ligne (à télécharger par scrape_web.py) ============
   - id: ube-responsables-ri-composantes
+    title: "Responsables Relations internationales par composante de l'UBE"
     type: pdf
     url: https://www.ube.fr/wp-content/uploads/2026/09/PRI_responsables-ri-par-composante_FR.pdf
     public: tous
@@ -293,6 +297,7 @@ sources:
     date: 2026-10-27
 
   - id: ube-fiche-information
+    title: "Fiche d'information de l'Université Bourgogne Europe (étudiants internationaux)"
     type: pdf
     url: https://www.ube.fr/wp-content/uploads/2026/06/PRI_Information-sheet_Universite-Bourgogne-Europe.pdf
     public: entrant
@@ -300,6 +305,7 @@ sources:
     date: 2026-10-27
 
   - id: ube-journees-accueil
+    title: "Programme des journées d'accueil des étudiants internationaux – UBE"
     type: pdf
     url: https://www.ube.fr/wp-content/uploads/2026/07/PRI_programme-journees-d-accueil-s1_FR.pdf
     public: entrant
@@ -307,6 +313,7 @@ sources:
     date: 2026-10-27
 
   - id: ube-sante-inscription-internationaux
+    title: "Santé : démarches d'inscription des étudiants internationaux – UBE"
     type: pdf
     url: https://www.ube.fr/wp-content/uploads/2026/06/PRI-sse-inscriptions-etudiants-internationux.pdf
     public: entrant
@@ -314,6 +321,7 @@ sources:
     date: 2026-10-27
 
   - id: ube-pays-tuberculose
+    title: "Liste des pays concernés par le dépistage de la tuberculose – UBE"
     type: pdf
     url: https://www.ube.fr/wp-content/uploads/2026/09/PRI_sse_pays-tuberculose.pdf
     public: entrant
@@ -321,6 +329,7 @@ sources:
     date: 2026-10-27
 
   - id: ube-francais-langue-officielle
+    title: "Pays où le français est langue officielle (dispense de test de français) – UBE"
     type: pdf
     url: https://www.ube.fr/wp-content/uploads/2026/02/PRI-francais-langue-officielle.pdf
     public: entrant
@@ -328,6 +337,7 @@ sources:
     date: 2026-10-27
 
   - id: ube-guide-studapart
+    title: "Guide Studapart : trouver un logement (partenaire de l'UBE)"
     type: pdf
     url: https://www.ube.fr/wp-content/uploads/2026/07/PRI_guide-studapart-fr.pdf
     public: entrant
@@ -335,6 +345,7 @@ sources:
     date: 2026-10-27
 
   - id: guide-logement-bfc
+    title: "Guide logement jeunes Bourgogne-Franche-Comté"
     type: pdf
     url: https://jeunes-bfc.fr/livrets/Guide-logement-BFC.pdf
     public: tous
@@ -342,6 +353,7 @@ sources:
     date: 2026-10-27
 
   - id: campusfrance-fiche-dijon
+    title: "Campus France : fiche ville Dijon"
     type: pdf
     url: https://ressources.campusfrance.org/pratique/villes/fr/Dijon_fr.pdf
     public: entrant
