@@ -35,7 +35,7 @@ Les documents sources et les fichiers générés ne sont **pas dans git** (confi
 | Fichier | À placer dans |
 |---|---|
 | `Partenaires stages XS.xlsx` (données personnelles, ne jamais commiter) | `data/raw/private/` |
-| `Forum International Version Finale.pdf`, `Présentation UQAC.pdf` | `data/raw/pdf/` |
+| `Forum International Version Finale.pdf`, `Présentation UQAC.pdf`, `Reglement des études cycle ingenieur 2026 Polytech Dijon.pdf` | `data/raw/pdf/` |
 | `forum-international-2026_p16.md` … `_p19.md` (tableaux vérifiés) | `data/processed/review/` |
 
 ⚠ Ne pas mettre `FAQ-ChatBot.pdf` dans `data/raw/pdf/` : c'est le jeu d'évaluation (`eval/questions.yaml`), pas une source.
@@ -63,14 +63,35 @@ $py = ".\.venv\Scripts\python.exe"
 
 1. Ajouter une entrée dans `data/sources.yaml` (`id`, `type`, `url` ou `file`, `public`, `theme`, `date`).
 2. Relancer `scrape_web <id>` (source en ligne) ou `load_pdf` (PDF local), puis `chunker`.
+3. Reconstruire l'index (section suivante).
+
+## Construire l'index et évaluer la recherche
+
+L'index vectoriel (`vectorstore/`) n'est **pas dans git** : chacun le construit à partir de `data/processed/chunks.jsonl`.
+Il faut le reconstruire **à chaque modification des chunks** (nouvelle source, nouveau découpage).
+
+```powershell
+ollama pull bge-m3                                # une seule fois
+& $py -m src.indexing.build_index                 # ~15 min (1 475 chunks, GPU) → vectorstore/
+& $py -m eval.test_retrieval                      # évaluation sur la FAQ du PDIR
+```
+
+| Commande | Rôle |
+|---|---|
+| `build_index` | Calcule l'embedding de chaque chunk avec `bge-m3` (Ollama) et le stocke dans ChromaDB avec ses métadonnées (public, thème, page, url, pays…). Reconstruit l'index entier à chaque lancement |
+| `vector_store` | Fournit `search_vector(query, k, filters)` → `[{"chunk", "score"}]` (score = similarité cosinus). Le filtre `public` inclut toujours les chunks « tous ». Test rapide : `& $py -m src.indexing.vector_store "ma question" --public entrant` |
+| `eval.test_retrieval` | Vérifie que la recherche retrouve la source attendue pour les questions de `eval/questions.yaml` (hit@1, hit@5, MRR + scores hors périmètre). Options : `--k 10`, `--tag <nom>` (nomme l'essai, résultats dans `eval/results/`) |
+
+Résultats actuels (recherche vectorielle seule, 26 questions) : hit@1 65 %, hit@5 96 %, MRR 0,77 — détails et analyse dans [`eval/indexation.md`](eval/indexation.md).
 
 ## Organisation
 
 Répartition des rôles, contrats entre modules et règles Git : voir [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ```
-data/        sources.yaml (58 sources), documents bruts (raw/) et extraits (processed/)
+data/        sources.yaml (59 sources), documents bruts (raw/) et extraits (processed/)
 src/         ingestion/ · indexing/ · rag/ · api/ · ui/
-eval/        questions.yaml (61 questions de la FAQ PDIR + hors périmètre), bilans d'évaluation
+eval/        questions.yaml (61 questions de la FAQ PDIR + hors périmètre), test_retrieval.py, bilans
+vectorstore/ index ChromaDB (généré par build_index, hors git)
 config.yaml  paramètres (modèle, chunking, recherche)
 ```
