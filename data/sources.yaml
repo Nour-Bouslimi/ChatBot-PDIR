@@ -30,6 +30,14 @@ sources:
     theme: semestre
     date: 2026-10-14
 
+  - id: reglement-etudes-2026
+    title: "Règlement des études Polytech Dijon – Cycle ingénieur 2026-2027"
+    type: pdf
+    file: pdf/Reglement des études cycle ingenieur 2026 Polytech Dijon.pdf
+    public: tous           # concerne aussi les élèves internationaux (dispense de mobilité obligatoire)
+    theme: reglement       # durées de stage, mobilité obligatoire, procédure DRI, évaluation
+    date: 2026-09-01
+
   - id: conventions-stages
     type: xlsx
     file: private/Partenaires stages XS.xlsx   # données personnelles → anonymisé par load_stages_xlsx.py
@@ -439,6 +447,5 @@ sources:
     date: 2026-10-27
 
   # ======================= MANQUANT (à trouver) =======================
-  # - Règlement des études Polytech Dijon (durées de mobilité obligatoires) → demander au PDIR
-  # - Pages propres à Polytech Dijon (ube.fr ne mentionne pas Polytech)
-  # - Erasmus+ : montants des bourses (vérifier d'abord le Forum, p.15-20)
+  # - Pages du site Polytech Dijon : https://polytech.ube.fr (ex. dates de rentrée : /dates-de-rentree-3)
+  # Écartés volontairement (hors périmètre RI) : Règlement intérieur 2026, Charte réseau bons comportements 2026
