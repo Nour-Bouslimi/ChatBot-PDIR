@@ -19,6 +19,7 @@ sources:
     public: sortant
     theme: semestre        # couvre aussi stage, bourses, formalités, contacts
     date: 2026-10-01
+    image_pages: [16, 17, 18, 19]   # tableaux Erasmus+ en image → extract_tables.py
 
   - id: presentation-uqac
     type: pdf
@@ -99,7 +100,7 @@ sources:
     date: 2026-10-24
 
   - id: ube-organigramme-pri
-    type: web
+    type: pdf
     url: https://www.ube.fr/wp-content/uploads/2026/06/PRI_organigramme_pole_des_relations_internationales.pdf
     public: tous
     theme: contacts

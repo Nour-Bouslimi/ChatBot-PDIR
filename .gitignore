@@ -6,6 +6,7 @@ __pycache__/
 # Documents sources : partagés via OneDrive, pas via git (confidentialité / RGPD)
 data/raw/private/
 data/raw/pdf/*.pdf
+data/raw/web/*.html
 
 # Générés
 vectorstore/*
