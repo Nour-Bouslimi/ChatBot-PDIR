@@ -1,6 +1,6 @@
 """Recherche hybride : mots-clés (BM25) + similarité (vecteurs).
 
-    retrieve(question, k=5, public=None)          -> [{"chunk": {...}, "score": float}, ...]
+    retrieve(question, k=5, public=None)          -> [{"chunk": {...}, "score": float}, ...] ou []
     search_hybrid(query, k=10, filters=None)      -> idem (fusion RRF des deux recherches)
     search_bm25(query, k=10, filters=None)        -> idem (mots-clés seuls)
 
@@ -15,11 +15,13 @@ Toutes ont la même sortie que search_vector (src/indexing/vector_store.py).
   deux listes ne reçoit que la part de l'autre : ceux trouvés par les deux passent devant.
 - filters : ex. {"public": "sortant", "theme": "bourses", "pays": "ALLEMAGNE"}
   Pour "public", les chunks marqués "tous" sont toujours inclus (comme search_vector).
+- retrieve : recherche hybride + seuil de pertinence (MIN_VECTOR_SCORE) ; [] = rien de pertinent.
 
 Test en ligne de commande :
-    python -m src.rag.retriever "montant DYNASTAGE"                      # hybride
+    python -m src.rag.retriever "montant DYNASTAGE"                      # retrieve (avec seuil)
     python -m src.rag.retriever "Comment valider mon visa à l'OFII ?" --public entrant
-    python -m src.rag.retriever "montant DYNASTAGE" --mode bm25          # bm25 | vector | hybrid
+    python -m src.rag.retriever "Qui a gagné la coupe du monde ?"        # → aucun passage pertinent
+    python -m src.rag.retriever "montant DYNASTAGE" --mode bm25          # bm25 | vector | hybrid (sans seuil)
 """
 import json
 import re
@@ -37,6 +39,11 @@ CONFIG = Path("config.yaml")
 CHUNKS = Path("data/processed/chunks.jsonl")
 RRF_K = 60          # constante usuelle du RRF : atténue l'écart entre le 1er rang et les suivants
 CANDIDATES = 20     # résultats demandés à chaque recherche avant la fusion
+# Seuil de pertinence sur le MEILLEUR score vectoriel (cosinus) : en dessous, aucun passage
+# n'est assez proche de la question → retrieve() renvoie [] (le pipeline répond found=False).
+# Choisi sur les données : 61 questions de la FAQ ≥ 0,530 ; 22 questions hors sujet sur 24
+# ≤ 0,510 (eval/hors_perimetre.yaml). Le score BM25 et le score RRF ne séparent pas les deux.
+MIN_VECTOR_SCORE = 0.52
 
 # Mots trop fréquents pour aider à trouver le bon passage (articles, pronoms, mots interrogatifs…).
 # Écrits sans accents : ils sont comparés aux mots déjà normalisés par tokenize().
@@ -109,18 +116,23 @@ def _retrieval_config() -> dict:
     return yaml.safe_load(CONFIG.read_text(encoding="utf-8"))["retrieval"]
 
 
-def search_hybrid(query: str, k: int = 10, filters: dict | None = None) -> list[dict]:
+def search_hybrid(query: str, k: int = 10, filters: dict | None = None,
+                  min_score: float | None = None) -> list[dict]:
+    """min_score : si le meilleur score vectoriel est en dessous, renvoie [] (rien de pertinent)."""
     if not query.strip():
         return []                       # sinon la recherche vectorielle renvoie des chunks au hasard
     w = _retrieval_config()["hybrid_weight"]
     vector_hits = search_vector(query, k=CANDIDATES, filters=filters)
+    if min_score is not None and (not vector_hits or vector_hits[0]["score"] < min_score):
+        return []
     bm25_hits = search_bm25(query, k=CANDIDATES, filters=filters)
     return rrf_fuse([vector_hits, bm25_hits], [w, 1 - w], k)
 
 
 def retrieve(question: str, k: int = 5, public: str | None = None) -> list[dict]:
-    """Fonction utilisée par le pipeline (src/rag/pipeline.py) : les k meilleurs passages."""
-    return search_hybrid(question, k=k, filters={"public": public})
+    """Fonction utilisée par le pipeline (src/rag/pipeline.py) : les k meilleurs passages,
+    ou [] si aucun n'est assez pertinent (le pipeline répond alors found=False)."""
+    return search_hybrid(question, k=k, filters={"public": public}, min_score=MIN_VECTOR_SCORE)
 
 
 SEARCHERS = {"hybrid": search_hybrid, "bm25": search_bm25, "vector": search_vector}
@@ -129,11 +141,19 @@ SEARCHERS = {"hybrid": search_hybrid, "bm25": search_bm25, "vector": search_vect
 if __name__ == "__main__":
     args = sys.argv[1:]
     public = args[args.index("--public") + 1] if "--public" in args else None
-    mode = args[args.index("--mode") + 1] if "--mode" in args else "hybrid"
+    mode = args[args.index("--mode") + 1] if "--mode" in args else "retrieve"
     question = next(a for a in args if not a.startswith("--") and a not in (public, mode))
 
     print(f"Recherche {mode} | mots cherchés par BM25 :", tokenize(question))
-    for i, hit in enumerate(SEARCHERS[mode](question, k=5, filters={"public": public}), start=1):
+    if mode == "retrieve":
+        best = search_vector(question, k=1, filters={"public": public})
+        print(f"Meilleur score vectoriel : {best[0]['score']:.3f} (seuil {MIN_VECTOR_SCORE})")
+        hits = retrieve(question, k=5, public=public)
+        if not hits:
+            print("→ Aucun passage pertinent : retrieve() renvoie [] (found = False)")
+    else:
+        hits = SEARCHERS[mode](question, k=5, filters={"public": public})
+    for i, hit in enumerate(hits, start=1):
         c = hit["chunk"]
         where = f"p.{c['page']}" if c.get("page") else c.get("section") or ""
         print(f"{i}. [{hit['score']:.4f}] {c['source_id']} {where}")
