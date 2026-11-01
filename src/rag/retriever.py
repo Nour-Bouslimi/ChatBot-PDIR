@@ -117,11 +117,12 @@ def _retrieval_config() -> dict:
 
 
 def search_hybrid(query: str, k: int = 10, filters: dict | None = None,
-                  min_score: float | None = None) -> list[dict]:
-    """min_score : si le meilleur score vectoriel est en dessous, renvoie [] (rien de pertinent)."""
+                  min_score: float | None = None, weight: float | None = None) -> list[dict]:
+    """min_score : si le meilleur score vectoriel est en dessous, renvoie [] (rien de pertinent).
+    weight : poids des vecteurs dans la fusion (par défaut retrieval.hybrid_weight de config.yaml)."""
     if not query.strip():
         return []                       # sinon la recherche vectorielle renvoie des chunks au hasard
-    w = _retrieval_config()["hybrid_weight"]
+    w = _retrieval_config()["hybrid_weight"] if weight is None else weight
     vector_hits = search_vector(query, k=CANDIDATES, filters=filters)
     if min_score is not None and (not vector_hits or vector_hits[0]["score"] < min_score):
         return []
