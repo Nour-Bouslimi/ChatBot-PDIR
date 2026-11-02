@@ -24,11 +24,13 @@ def _config() -> dict:
 def _generate_ollama(system: str, user: str, cfg: dict) -> str:
     import ollama
 
+    # qwen3 : pas de raisonnement, réponse plus rapide (les autres modèles refusent ce paramètre)
+    think = {"think": False} if cfg["model"].startswith("qwen3") else {}
     resp = ollama.chat(
         model=cfg["model"],
         messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
-        think=False,  # qwen3 : pas de raisonnement affiché, réponse plus rapide
         options={"temperature": cfg.get("temperature", 0.1)},
+        **think,
     )
     return resp["message"]["content"].strip()
 
@@ -50,8 +52,9 @@ def _generate_claude(system: str, user: str, cfg: dict) -> str:
     return "".join(b.text for b in resp.content if b.type == "text").strip()
 
 
-def generate(system: str, user: str) -> str:
-    cfg = _config()
+def generate(system: str, user: str, model: str | None = None) -> str:
+    """`model` remplace llm.model de config.yaml (ex. pour comparer plusieurs modèles)."""
+    cfg = {**_config(), "model": model} if model else _config()
     if cfg["provider"] == "ollama":
         return _generate_ollama(system, user, cfg)
     if cfg["provider"] == "claude":

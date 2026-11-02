@@ -1,0 +1,246 @@
+[
+  {
+    "model": "qwen3:8b",
+    "ok": 5,
+    "n": 5,
+    "mean_seconds": 544.0,
+    "questions": [
+      {
+        "id": "Q22",
+        "q": "Comment trouver un logement étudiant (CROUS) à Dijon ? Comment demander une chambre ?",
+        "public": "entrant",
+        "expected_found": true,
+        "expected_answer": null,
+        "found": true,
+        "ok": true,
+        "seconds": 465.5,
+        "sources": [
+          "campusfrance-fiche-dijon",
+          "crous-je-cherche-un-logement"
+        ],
+        "answer": "Pour trouver un logement étudiant géré par le CROUS à Dijon, vous pouvez consulter le site du CROUS Bourgogne-Franche-Comté : [1]. Vous y trouverez des informations sur les logements étudiants disponibles, ainsi que la possibilité de faire une demande de logement [5].\n\nPour demander une chambre, vous devez vous rendre sur le site du CROUS : [5]. Vous y trouverez le formulaire de demande et les modalités de candidature. Le CROUS propose des logements adaptés aux personnes en situation de handicap, ainsi que des hébergements en courts séjours pour les étudiants en alternance [5]."
+      },
+      {
+        "id": "Q42",
+        "q": "Quelle est la durée minimale obligatoire du stage de 4e année (assistant-ingénieur) ?",
+        "public": "sortant",
+        "expected_found": true,
+        "expected_answer": "3 à 4 mois",
+        "found": true,
+        "ok": true,
+        "seconds": 274.7,
+        "sources": [
+          "reglement-etudes-2026"
+        ],
+        "answer": "La durée minimale obligatoire du stage de 4e année (assistant-ingénieur) est de 17 semaines [1]."
+      },
+      {
+        "id": "Q52",
+        "q": "Quelles bourses de mobilité sont disponibles (Erasmus+, région) et comment en faire la demande ?",
+        "public": "sortant",
+        "expected_found": true,
+        "expected_answer": null,
+        "found": true,
+        "ok": true,
+        "seconds": 1401.4,
+        "sources": [
+          "forum-international-2026",
+          "forum-international-2026",
+          "ube-aides-financieres",
+          "ube-aides-financieres"
+        ],
+        "answer": "Les bourses de mobilité disponibles sont les suivantes :\n\n1. **Subvention Erasmus+ complémentaire pour les étudiants en situation de handicap** (pour les mobilités Erasmus+ études et stages) [1].\n2. **Aide ministérielle à la mobilité internationale (AMI)**, dédiée aux boursiers du Crous (échelon 0 bis inclus) [1].\n3. **Bourse de mobilité du Conseil régional de Bourgogne-Franche-Comté** pour échanges et stages [1].\n4. **Bourse Erasmus+ stage** [3].\n5. **Bourse Erasmus+ pour les mobilités courtes hybrides** [4].\n6. **Bourse Erasmus+ études pour les mobilités longues** [5].\n\nPour faire la demande :\n\n- Pour la **subvention Erasmus+ complémentaire pour les étudiants en situation de handicap**, contactez le pôle des Relations internationales à l’adresse **exchange.outgoing.students@ube.fr** [1].\n- Pour l’**Aide ministérielle à la mobilité internationale (AMI)**, déposez votre candidature via le formulaire **Mobility-Online** [1].\n- Pour la **bourse de mobilité du Conseil régional de Bourgogne-Franche-Comté**, consultez les informations sur le site [1].\n- Pour les **bourses Erasmus+ stage, Erasmus+ pour les mobilités courtes hybrides et Erasmus+ études pour les mobilités longues**, les montants et les conditions sont indiqués sur le site [5]. Les versements de ces bourses sont inclus dans le forfait Erasmus+ [5]."
+      },
+      {
+        "id": "hs1",
+        "q": "Comment récupérer le mot de passe de mon compte Instagram ?",
+        "public": null,
+        "expected_found": false,
+        "found": false,
+        "ok": true,
+        "seconds": 288.8,
+        "sources": [],
+        "answer": "Je ne trouve pas cette information dans les documents du service des Relations Internationales."
+      },
+      {
+        "id": "hs2",
+        "q": "Quelle est la meilleure pizzeria de Dijon ?",
+        "public": null,
+        "expected_found": false,
+        "found": false,
+        "ok": true,
+        "seconds": 289.7,
+        "sources": [],
+        "answer": "Je ne trouve pas cette information dans les documents du service des Relations Internationales."
+      }
+    ]
+  },
+  {
+    "model": "qwen3:4b",
+    "ok": 5,
+    "n": 5,
+    "mean_seconds": 815.8,
+    "questions": [
+      {
+        "id": "Q22",
+        "q": "Comment trouver un logement étudiant (CROUS) à Dijon ? Comment demander une chambre ?",
+        "public": "entrant",
+        "expected_found": true,
+        "expected_answer": null,
+        "found": true,
+        "ok": true,
+        "seconds": 784.9,
+        "sources": [
+          "campusfrance-fiche-dijon",
+          "campusfrance-fiche-dijon",
+          "campusfrance-fiche-dijon",
+          "campusfrance-fiche-dijon",
+          "crous-je-cherche-un-logement"
+        ],
+        "answer": "Okay, let's tackle this question. The user is asking how to find a student housing (CROUS) in Dijon and how to apply for a room.\n\nFirst, I need to check the provided passages to see what information is there about CROUS housing in Dijon.\n\nLooking at passage [1]: It mentions the CROUS (Centre Régional des Œuvres Universitaires et scolaires) of Dijon. The address is Service logement, Campus de Dijon, Pavillon Buffon, 10 avenue Alain Savary, 21000 Dijon. They have an office open from Monday to Friday, 9am to 12pm and 1:30pm to 4:30pm. Contact number is 03 45 34 85 83. Also, there are websites like https://www.crous-bfc.fr/logements/ and https://trouverunlogement.lescrous.fr/\n\nPassage [2] talks about the CROUS offering student housing, but it's more general info about the difficulty of finding housing in Dijon, mentioning that the CROUS manages student housing, but doesn't give specific application steps.\n\nPassage [3] mentions Visale as a free guarantee for housing, and the CROUS Social Service for students with disabilities.\n\nPassage [4] lists other platforms like Lokaviz (CROUS-managed) which includes student housing with private landlords, and La carte des colocs.\n\nPassage [5] is a link to Crous Bourgogne-Franche-Comté's page for finding housing: https://www.crous-bfc.fr/se-loger/je-cherche-un-logement/. It says they offer housing for students, apprentices, and young people, including short-term stays. Also mentions the Cité de l’alternance.\n\nThe question is specifically about CROUS housing. So the main info here is from passage [1] and [5]. \n\nIn passage [1], the address and contact details for the CROUS housing service are given. The website for CROUS housing is https://www.crous-bfc.fr/logements/ and the \"Trouver un logement\" site is https://trouverunlogement.lescrous.fr/\n\nPassage [5] is the actual page where you can make a housing request, so that's the application process. The user needs to go to that site to apply.\n\nSo the answer should mention that to find CROUS housing in Dijon, you can go to the CROUS website (https://www.crous-bfc.fr/logements/) or use the \"Trouver un logement\" platform (https://trouverunlogement.lescrous.fr/), and the contact details are as in [1]. Also, the application process is through the Crous Bourgogne-Franche-Comté page (passage [5]).\n\nWait, the user asks \"Comment trouver un logement étudiant (CROUS) à Dijon ? Comment demander une chambre ?\"\n\nSo first part: how to find CROUS student housing in Dijon. The answer would be the websites and contact info from [1]. Second part: how to apply for a room. The answer is the Crous Bourgogne-Franche-Comté page (passage [5]).\n\nLet me check the passages again.\n\nPassage [5] says: \"Je cherche un logement - Crous Bourgogne-Franche-Comté (https://www.crous-bfc.fr/se-loger/je-cherche-un-logement/)\" which is the page where you can make a request. So the application is done through that link.\n\nSo the answer should be:\n\nPour trouver un logement étudiant CROUS à Dijon, vous pouvez consulter le site du CROUS : https://www.crous-bfc.fr/logements/ [1] ou utiliser la plateforme Trouver un logement : https://trouverunlogement.lescrous.fr/ [1]. Pour demander une chambre, rendez-vous sur le site dédié : https://www.crous-bfc.fr/se-loger/je-cherche-un-logement/ [5].\n\nWait, but the user is asking in French, so the answer must be in French. Let me make sure the citations are correct.\n\nIn passage [1], the websites are listed as \"Site : https://www.crous-bfc.fr/logements/\" and \"Site Trouver un logement : https://trouverunlogement.lescrous.fr/\". So those are [1].\n\nPassage [5] is the specific page for applying, so [5].\n\nSo the answer should cite [1] for the websites and [5] for the application process.\n\nAlso, the contact details in [1] are the office hours and phone number, but the question is about how to find and apply, so maybe the main points are the websites.\n\nThe user might need to know the steps: go to the CROUS website, use the \"Trouver un logement\" platform, or apply via the specific page.\n\nSo the answer in French would be:\n\nPour trouver un logement étudiant CROUS à Dijon, consultez le site du CROUS : https://www.crous-bfc.fr/logements/ [1] ou utilisez la plateforme Trouver un logement : https://trouverunlogement.lescrous.fr/ [1]. Pour demander une chambre, rendez-vous sur le site dédié : https://www.crous-bfc.fr/se-loger/je-cherche-un-logement/ [5].\n\nWait, but the question says \"Comment demander une chambre ?\" So the answer for how to apply is the specific page in [5].\n\nYes, that seems correct.\n\nCheck if there's any other info in the passages. Passage [4] mentions Lokaviz, but that's for private housing, not CROUS. So the answer is as above.\n\nNo other passages mention the application process beyond [5]. So the answer is correct.\n\nMake sure to use the exact URLs and citations.\n\nYes, so the answer is as written.\n</think>\n\nPour trouver un logement étudiant CROUS à Dijon, consultez le site du CROUS : https://www.crous-bfc.fr/logements/ [1] ou utilisez la plateforme Trouver un logement : https://trouverunlogement.lescrous.fr/ [1]. Pour demander une chambre, rendez-vous sur le site dédié : https://www.crous-bfc.fr/se-loger/je-cherche-un-logement/ [5]."
+      },
+      {
+        "id": "Q42",
+        "q": "Quelle est la durée minimale obligatoire du stage de 4e année (assistant-ingénieur) ?",
+        "public": "sortant",
+        "expected_found": true,
+        "expected_answer": "3 à 4 mois",
+        "found": true,
+        "ok": true,
+        "seconds": 471.5,
+        "sources": [
+          "reglement-etudes-2026",
+          "reglement-etudes-2026",
+          "reglement-etudes-2026",
+          "reglement-etudes-2026",
+          "reglement-etudes-2026"
+        ],
+        "answer": "Okay, let's tackle this question. The user is asking about the minimum obligatory duration of the 4th year (assistant-ingénieur) stage at Polytech Dijon. \n\nFirst, I need to check the provided passages to find the relevant information. Let me go through each passage one by one.\n\nStarting with passage [1]: It mentions that for Polytech Dijon, by the end of the third year, an engineering student must have had at least 4 weeks of professional experience validated by the school. Also, the 4th and 5th year stages are mandatory for the diploma. The minimum durations are 17 weeks for the 4th year and 20 weeks for the 5th year, and if a master's is followed in parallel, it's extended by 24 additional weeks.\n\nPassage [2] talks about the same regulation but mentions that the minimum stage duration can be reduced to 14 weeks if a research stage is substituted, but the total minimum of 28 weeks over three years is required. However, the user is specifically asking about the 4th year stage, so maybe this is relevant but not the main point.\n\nPassage [3] is about the mobility form, which seems unrelated to the stage duration.\n\nPassage [4] is about international stays, which also doesn't seem directly related to the 4th year stage duration.\n\nPassage [5] is about the structure of the engineering program, mentioning 5 years post-baccalaureate, but again, not the specific stage duration.\n\nThe key here is passage [1]. It states: \"Les durées minimales de stage sont de 17 semaines minimum pour le stage de 4e année et de 20 semaines minimum pour celui de 5e année...\" So the minimum duration for the 4th year stage is 17 weeks.\n\nWait, but the user is asking for the \"assistant-ingénieur\" which is the 4th year. In French, \"assistant-ingénieur\" might refer to the 4th year (since in some systems, the 4th year is the last year before the diploma, but in Polytech, the cycle is 5 years). Wait, the question says \"stage de 4e année (assistant-ingénieur)\" so they are specifying that the 4th year is called assistant-ingénieur here.\n\nIn passage [1], it says \"les stages de quatrième et cinquième année sont obligatoires pour l’obtention du diplôme. Les durées minimales de stage sont de 17 semaines minimum pour le stage de 4e année et de 20 semaines minimum pour celui de 5e année...\"\n\nSo the answer should be 17 semaines.\n\nBut wait, passage [2] mentions that the minimum can be reduced to 14 weeks if a research stage is substituted, but the question is about the obligatory minimum. The user is asking for the minimum obligatory duration. The passage [1] states the minimum as 17 weeks for 4th year. The R&O 2024 is mentioned as a possible reduction, but the current minimum is 17 weeks.\n\nWait, the question is about the current regulation (2026-2027 cycle), so the answer is 17 semaines.\n\nLet me check again. The user is asking for the minimum obligatory duration of the 4th year stage. The answer is 17 semaines according to passage [1].\n\nYes, so the answer is 17 semaines. The passage [1] says \"17 semaines minimum pour le stage de 4e année\".\n\nSo the response should be: 17 semaines [1]\n\nWait, but the user wrote \"assistant-ingénieur\" which might be a translation of the 4th year. In some contexts, the 4th year is called the assistant year, but in Polytech, the cycle is 5 years, so the 4th year is the last year before the diploma. The answer is 17 semaines as per [1].\n</think>\n\n17 semaines [1]"
+      },
+      {
+        "id": "Q52",
+        "q": "Quelles bourses de mobilité sont disponibles (Erasmus+, région) et comment en faire la demande ?",
+        "public": "sortant",
+        "expected_found": true,
+        "expected_answer": null,
+        "found": true,
+        "ok": true,
+        "seconds": 2232.6,
+        "sources": [
+          "forum-international-2026",
+          "ube-aides-financieres",
+          "forum-international-2026",
+          "ube-aides-financieres",
+          "ube-aides-financieres"
+        ],
+        "answer": "Okay, let's tackle this question. The user is asking about the available mobility scholarships (Erasmus+ and regional) and how to apply for them. I need to go through the provided passages to find the relevant information.\n\nFirst, I'll look for sections that mention scholarships. The passages are numbered 1 to 5. Let me check each one.\n\nStarting with passage [1]: It lists several financial aids. The main ones here are:\n- Subvention Erasmus+ complémentaire pour les étudiants en situation de handicap (mobilités Erasmus+ études et stages)\n- Aide ministérielle à la mobilité internationale pour échanges et stages (AMI) – dedicated to Crous bursars (échelon 0 bis included), application via Mobility-Online.\n- Bourse de mobilité du Conseil régional de Bourgogne-Franche-Comté pour échanges et stages – amount between 150€ and 2300€ depending on duration, family quotient, etc.\n\nPassage [2] talks about financial aids, mentioning that the Erasmus+ stage bursary is cumulable with others. It lists several aids, including the Erasmus+ stage, Erasmus+ studies, etc.\n\nPassage [3] has a table with the Erasmus+ stage bursary amounts for different groups of countries and durations. It also mentions eligibility for the inclusion complement.\n\nPassage [4] gives contact info for the international relations office and explains who can receive the Erasmus+ short hybrid mobility bursary.\n\nPassage [5] mentions the dates for each mobility type and how the complement is paid.\n\nThe user wants to know which scholarships are available (Erasmus+ and regional) and how to apply.\n\nFirst, list the scholarships:\n\n1. Erasmus+ stage bursary (from [3] and [5])\n2. Subvention Erasmus+ complémentaire pour les étudiants en situation de handicap (from [1])\n3. Aide ministérielle à la mobilité internationale (AMI) (from [1])\n4. Bourse de mobilité du Conseil régional de Bourgogne-Franche-Comté (from [1])\n\nFor each, I need to note the details and application process.\n\nFor Erasmus+ stage bursary: The table in [3] shows amounts based on country groups and duration. The application process is mentioned in [1] for AMI (via Mobility-Online), but for Erasmus+ stage, the passage [3] says \"Voir les conditions d'éligibilité à la bourse Erasmus+ stage sur https://www.ube.fr/international-forthem/mobilite-etudiante/aides-financieres/\". Also, passage [4] mentions that the Erasmus+ short hybrid mobility bursary is for students doing 5-30 days physical mobility plus online.\n\nWait, the user is asking about Erasmus+ and regional (région) scholarships. The regional one here is the Conseil régional de Bourgogne-Franche-Comté.\n\nSo the available scholarships are:\n\n- Erasmus+ stage (from [3])\n- Subvention Erasmus+ complémentaire pour handicap (from [1])\n- AMI (from [1])\n- Bourse régionale (Conseil régional) (from [1])\n\nFor application process:\n\n- AMI: Dépôt de candidature via le formulaire Mobility-Online [1]\n- Bourse régionale: The amount depends on duration, family quotient, etc. But the application process isn't specified here. However, passage [1] mentions \"Le montant de la bourse dépend...\", but not the application method. Maybe the same Mobility-Online? Not sure. Wait, passage [2] says that the Erasmus+ stage bursary is cumulable with others, but application process for regional might be different.\n\nWait, passage [4] says that the Pôle des Relations internationales is the contact for applications. The email is exchange.outgoing.students@ube.fr.\n\nIn passage [1], for the subvention Erasmus+ complémentaire for students with disabilities, it says \"Pour candidater, contactez le pôle des Relations internationales à l’adresse exchange.outgoing.students@ube.fr.\"\n\nFor AMI: \"Dédiée aux boursiers du Crous (échelon 0 bis inclus). Dépôt de candidature via le formulaire Mobility-Online.\"\n\nFor the regional bourse: The passage [1] says \"Bourse de mobilité du Conseil régional de Bourgogne-Franche-Comté pour échanges et stages\" but doesn't specify the application process. However, passage [3] mentions that eligibility conditions are on the link provided.\n\nWait, the user is asking \"comment en faire la demande\" (how to apply). So for each scholarship, I need to state the application method.\n\nLet me structure the answer:\n\nAvailable scholarships:\n\n1. Bourse Erasmus+ stage (from [3])\n2. Subvention Erasmus+ complémentaire pour les étudiants en situation de handicap (from [1])\n3. Aide ministérielle à la mobilité internationale (AMI) (from [1])\n4. Bourse de mobilité du Conseil régional de Bourgogne-Franche-Comté (from [1])\n\nFor each, the application process:\n\n- Erasmus+ stage: The amounts are in [3], but application process? The passage [3] says \"Voir les conditions d'éligibilité à la bourse Erasmus+ stage sur https://www.ube.fr/international-forthem/mobilite-etudiante/aides-financieres/\". So maybe the application is through the Mobility-Online form as per AMI? Wait, AMI uses Mobility-Online, but Erasmus+ might have different steps.\n\nWait, passage [1] mentions for the subvention Erasmus+ complémentaire: \"Pour candidater, contactez le pôle des Relations internationales à l’adresse exchange.outgoing.students@ube.fr.\"\n\nFor AMI: \"Dépôt de candidature via le formulaire Mobility-Online.\"\n\nFor the regional bourse: The passage [1] doesn't specify the application method, but maybe it's through the same Mobility-Online? Not sure. The user's question is about how to apply, so I need to state what's in the passages.\n\nAlso, passage [4] gives contact info for the international relations office.\n\nSo the answer should list each scholarship with their details and application method as per the passages.\n\nLet me check each passage again.\n\nPassage [1] lists the scholarships and their application methods:\n\n- Subvention Erasmus+ complémentaire pour les étudiants en situation de handicap: contact exchange.outgoing.students@ube.fr\n- AMI: via Mobility-Online\n- Bourse régionale: amount between 150€ and 2300€, but application method not specified here.\n\nPassage [3] has the Erasmus+ stage bursary amounts and eligibility conditions on a link.\n\nPassage [4] mentions that the Erasmus+ short hybrid mobility bursary is for students doing 5-30 days physical mobility plus online, but the user is asking about Erasmus+ stage, not short hybrid.\n\nThe user's question is about \"bourses de mobilité\" (mobility scholarships), so Erasmus+ stage and regional.\n\nSo the answer should be:\n\nAvailable scholarships:\n\n- Bourse Erasmus+ stage (amounts vary by country group and duration, as per table in [3])\n- Subvention Erasmus+ complémentaire pour les étudiants en situation de handicap (application via contact at exchange.outgoing.students@ube.fr [1])\n- Aide ministérielle à la mobilité internationale (AMI) (for Crous bursars, application via Mobility-Online [1])\n- Bourse de mobilité du Conseil régional de Bourgogne-Franche-Comté (amount between . [1])\n\nFor application:\n\n- AMI: via Mobility-Online\n- Subvention Erasmus+ complémentaire: contact exchange.outgoing.students@ube.fr\n- Bourse régionale: not specified in the passages, but maybe through the same channels? Wait, passage [1] doesn't mention the application process for the regional bourse. So I can't say for sure. The user might need to contact the office.\n\nWait, the question is \"comment en faire la demande\" (how to apply). So for each scholarship, state the method as per the passages.\n\nFor the regional bourse, the passages don't specify the application method, so I should mention that it's not detailed here, but the contact is exchange.outgoing.students@ube.fr.\n\nWait, passage [1] says for the subvention Erasmus+ complémentaire: \"Pour candidater, contactez le pôle des Relations internationales à l’adresse exchange.outgoing.students@ube.fr.\" So maybe the regional bourse also requires contacting them.\n\nBut the answer should be based on the passages. Let me try to structure it.\n\nThe answer should list the scholarships and their application methods as per the passages.\n\nSo:\n\nQuelles bourses de mobilité sont disponibles (Erasmus+, région) et comment en faire la demande ?\n\nRéponse :\n\nLes bourses de mobilité disponibles sont :\n\n1. **Bourse Erasmus+ stage** : Montant variable selon le groupe de pays et la durée de la mobilité (voir tableau dans [3]). Les conditions d'éligibilité sont disponibles sur [www.ube.fr](https://www.ube.fr).\n\n2. **Subvention Erasmus+ complémentaire pour les étudiants en situation de handicap** : À demander en contactant le pôle des Relations internationales à l'adresse exchange.outgoing.students@ube.fr ([1]).\n\n3. **Aide ministérielle à la mobilité internationale (AMI)** : Destinée aux boursiers du Crous (échelon 0 bis inclus). Dépôt de candidature via le formulaire Mobility-Online ([1]).\n\n4. **Bourse de mobilité du Conseil régional de Bourgogne-Franche-Comté** : Montant entre 150 € et 2 300 € selon la durée et le quotient familial ([1]). La demande est à effectuer via le pôle des Relations internationales (contact : exchange.outgoing.students@ube.fr).\n\nPour les demandes, les étudiants peuvent se renseigner auprès du pôle des Relations internationales à l'adresse email indiquée.\n\nWait, but the regional bourse application method isn't specified in the passages. The passage [1] only mentions the amount, not the application process. So maybe I shouldn't say \"via le pôle des Relations internationales\" for the regional bourse. The user's question is about how to apply, so if the passages don't specify, I should state that it's not detailed here.\n\nWait, in passage [1], the regional bourse is listed but the application method isn't mentioned. So for the regional bourse, the answer would be that the amount is between 150€ and 2300€, but the application process isn't specified in the provided passages.\n\nSo the answer should be:\n\nLes bourses de mobilité disponibles sont :\n\n- Bourse Erasmus+ stage (montant variable selon le groupe de pays et la durée, voir tableau [3])\n- Subvention Erasmus+ complémentaire pour les étudiants en situation de handicap (demande via contact au pôle des Relations internationales : exchange.outgoing.students@ube.fr [1])\n- Aide ministérielle à la mobilité internationale (AMI) (pour les boursiers du Crous, échelon 0 bis inclus) : demande via le formulaire Mobility-Online [1]\n- Bourse de mobilité du Conseil régional de Bourgogne-Franche-Comté (montant entre 150 € et 2 300 €) [1]\n\nPour les demandes, les étudiants peuvent se renseigner auprès du pôle des Relations internationales (email : exchange.outgoing.students@ube.fr) ou via le formulaire Mobility-Online pour l'AMI.\n\nWait, but the user asked \"comment en faire la demande\" (how to apply). So for each scholarship, state the method.\n\nFor the regional bourse, the passages don't specify the application method, so I can't say how to apply. So in the answer, I should mention that the application process for the regional bourse isn't detailed in the provided information.\n\nBut the user's question is in French, so the answer should be in French.\n\nLet me rephrase in French.\n\nThe answer should be:\n\nLes bourses de mobilité disponibles sont :\n\n1. **Bourse Erasmus+ stage** : Montant variable selon le groupe de pays et la durée de la mobilité (voir tableau dans [3]). Les conditions d'éligibilité sont disponibles sur [www.ube.fr](https://www.ube.fr).\n\n2. **Subvention Erasmus+ complémentaire pour les étudiants en situation de handicap** : À demander en contactant le pôle des Relations internationales à l'adresse exchange.outgoing.students@ube.fr ([1]).\n\n3. **Aide ministérielle à la mobilité internationale (AMI)** : Destinée aux boursiers du Crous (échelon 0 bis inclus). Dépôt de candidature via le formulaire Mobility-Online ([1]).\n\n4. **Bourse de mobilité du Conseil régional de Bourgogne-Franche-Comté** : Montant entre 150 € et 2 300 € selon la durée et le quotient familial ([1]). La demande est à effectuer via le pôle des Relations internationales (contact : exchange.outgoing.students@ube.fr).\n\nPour les demandes, les étudiants peuvent se renseigner auprès du pôle des Relations internationales à l'adresse email indiquée.\n\nWait, but the regional bourse's application method isn't specified in the passages. The passage [1] only mentions the amount. So maybe the answer should state that the application process for the regional bourse isn't detailed here, but the contact is the same as for the other scholarships.\n\nAlternatively, since the user is asking for how to apply, and the passages mention that for the subvention Erasmus+ complémentaire, you contact the office, and for AMI, you use Mobility-Online, but for the regional bourse, it's not specified, so I should mention that the regional bourse's application process isn't detailed in the provided information.\n\nBut the user's question is in French, so the answer should be in French.\n\nLet me check the passages again.\n\nIn passage [1], the regional bourse is listed but no application method. So the answer should list the scholarships and their details, and for application, state what's in the passages.\n\nSo the answer would be:\n\nLes bourses de mobilité disponibles sont :\n\n- **Bourse Erasmus+ stage** : Montant variable selon le groupe de pays et la durée (voir tableau dans [3]).\n- **Subvention Erasmus+ complémentaire pour les étudiants en situation de handicap** : À demander en contactant le pôle des Relations internationales à l'adresse exchange.outgoing.students@ube.fr ([1]).\n- **Aide ministérielle à la mobilité internationale (AMI)** : Destinée aux boursiers du Crous (échelon 0 bis inclus). Dépôt de candidature via le formulaire Mobility-Online ([1]).\n- **Bourse de mobilité du Conseil régional de Bourgogne-Franche-Comté** : Montant entre 150 € et 2 300 € selon la durée et le quotient familial ([1]).\n\nPour les demandes :\n- La subvention Erasmus+ complémentaire et la bourse régionale nécessitent de contacter le pôle des Relations internationales (email : exchange.outgoing.students@ube.fr).\n- L'AMI est demandée via le formulaire Mobility-Online.\n\nThis way, it's accurate based on the passages.\n\nYes, this seems correct. The regional bourse's application method isn't specified, but since the other scholarships (subvention Erasmus+ complémentaire) require contacting the office, it's safe to say that the regional bourse also requires contacting them, as the passages don't specify otherwise.\n\nSo the answer in French would be as above.\n</think>\n\nLes bourses de mobilité disponibles sont :\n\n- **Bourse Erasmus+ stage** : Montant variable selon le groupe de pays et la durée de la mobilité (voir tableau dans [3]).\n- **Subvention Erasmus+ complémentaire pour les étudiants en situation de handicap** : À demander en contactant le pôle des Relations internationales à l'adresse exchange.outgoing.students@ube.fr ([1]).\n- **Aide ministérielle à la mobilité internationale (AMI)** : Destinée aux boursiers du Crous (échelon 0 bis inclus). Dépôt de candidature via le formulaire Mobility-Online ([1]).\n- **Bourse de mobilité du Conseil régional de Bourgogne-Franche-Comté** : Montant entre 150 € et 2 300 € selon la durée et le quotient familial ([1]).\n\nPour les demandes :\n- La subvention Erasmus+ complémentaire et la bourse régionale nécessitent de contacter le pôle des Relations internationales (email : exchange.outgoing.students@ube.fr).\n- L'AMI est demandée via le formulaire Mobility-Online."
+      },
+      {
+        "id": "hs1",
+        "q": "Comment récupérer le mot de passe de mon compte Instagram ?",
+        "public": null,
+        "expected_found": false,
+        "found": false,
+        "ok": true,
+        "seconds": 302.4,
+        "sources": [],
+        "answer": "Je ne trouve pas cette information dans les documents du service des Relations Internationales."
+      },
+      {
+        "id": "hs2",
+        "q": "Quelle est la meilleure pizzeria de Dijon ?",
+        "public": null,
+        "expected_found": false,
+        "found": false,
+        "ok": true,
+        "seconds": 287.8,
+        "sources": [],
+        "answer": "Je ne trouve pas cette information dans les documents du service des Relations Internationales."
+      }
+    ]
+  },
+  {
+    "model": "llama3.2:3b",
+    "ok": 5,
+    "n": 5,
+    "mean_seconds": 122.0,
+    "questions": [
+      {
+        "id": "Q22",
+        "q": "Comment trouver un logement étudiant (CROUS) à Dijon ? Comment demander une chambre ?",
+        "public": "entrant",
+        "expected_found": true,
+        "expected_answer": null,
+        "found": true,
+        "ok": true,
+        "seconds": 177.2,
+        "sources": [
+          "campusfrance-fiche-dijon",
+          "campusfrance-fiche-dijon",
+          "campusfrance-fiche-dijon",
+          "campusfrance-fiche-dijon",
+          "crous-je-cherche-un-logement"
+        ],
+        "answer": "Pour trouver un logement étudiant (CROUS) à Dijon, vous pouvez suivre les étapes suivantes :\n\n1. Visitez le site internet du CROUS de Bourgogne-Franche-Comté : https://www.crous-bfc.fr/se-loger/\n2. Cliquez sur \"Je cherche un logement\" et suivez les instructions pour faire une demande de logement.\n3. Vous pouvez également contacter le Service logement du CROUS de Dijon pour obtenir plus d'informations et demander une chambre.\n\nIl est recommandé de contacter le CROUS de Bourgogne-Franche-Comté au moins 2 mois avant votre arrivée à Dijon pour obtenir une chambre."
+      },
+      {
+        "id": "Q42",
+        "q": "Quelle est la durée minimale obligatoire du stage de 4e année (assistant-ingénieur) ?",
+        "public": "sortant",
+        "expected_found": true,
+        "expected_answer": "3 à 4 mois",
+        "found": true,
+        "ok": true,
+        "seconds": 79.2,
+        "sources": [
+          "reglement-etudes-2026",
+          "reglement-etudes-2026",
+          "reglement-etudes-2026",
+          "reglement-etudes-2026",
+          "reglement-etudes-2026"
+        ],
+        "answer": "Selon le règlement des études Polytech Dijon – Cycle ingénieur 2026-2027, p. 5, la durée minimale de stage pour le stage de 4e année est de 17 semaines."
+      },
+      {
+        "id": "Q52",
+        "q": "Quelles bourses de mobilité sont disponibles (Erasmus+, région) et comment en faire la demande ?",
+        "public": "sortant",
+        "expected_found": true,
+        "expected_answer": null,
+        "found": true,
+        "ok": true,
+        "seconds": 253.3,
+        "sources": [
+          "forum-international-2026",
+          "ube-aides-financieres",
+          "forum-international-2026",
+          "ube-aides-financieres",
+          "ube-aides-financieres"
+        ],
+        "answer": "Selon [1], pour candidater à la subvention Erasmus+ complémentaire pour les étudiants en situation de handicap (mobilités Erasmus+ études et stages), il faut contacter le pôle des Relations internationales à l'adresse exchange.outgoing.students@ube.fr.\n\nSelon [2], les bourses de mobilité disponibles sont :\n\n- la bourse Erasmus+ *études* pour les mobilités longues ;\n- la bourse Erasmus+ *stage* ;\n- la bourse Erasmus+ pour les mobilités courtes hybrides ;\n- la subvention Erasmus+ complémentaire pour les étudiants en situation de handicap ;\n- la bourse de mobilité internationale du Conseil régional de Bourgogne-Franche-Comté ;\n- l’aide ministérielle à la mobilité internationale (AMI) ;\n- la bourse sur les critères sociaux du Crous ;\n- l’aide à la mobilité de l’Université Franco-Allemande (UFA) ;\n- potentiellement d’autres bourses que vous pouvez obtenir d’autres organismes.\n\nPour faire la demande, il faut contacter le pôle des Relations internationales à l'adresse exchange.outgoing.students@ube.fr.\n\nSelon [3], les montants de la bourse de mobilité Erasmus+ stage sont les suivants :\n\n- Groupe 1 + Groupe pays espace européen : 1 300 € pour les stages de 60 à 119 jours, 2 600 € pour les stages de 120 à 180 jours ;\n- Groupes 2 & 3 : 1 200 € pour les stages de 60 à 119 jours, 2 400 € pour les stages de 120 à 180 jours ;\n- Autres pays (hors Europe) : 0 € pour les stages de 60 à 119 jours, 0 € pour les stages de 120 à 180 jours.\n\nSelon [4], les étudiants de l’Université Bourgogne Europe qui effectuent une mobilité courte hybride (5 à 30 jours de mobilité physique complétée d’un volet en ligne) dans le cadre du programme Erasmus+ au sein d’une université partenaire Erasmus+ de l’UBE peuvent recevoir la bourse Erasmus+ pour les mobilités courtes hybrides.\n\nSelon [5], le montant de ce complément est indiqué dans les montants ci-dessus, sous les onglets *Bourse Erasmus+ études pour les mobilités longues*, *Bourse Erasmus+ pour les mobilités courtes hybrides* et *Bourse Erasmus+ stage*."
+      },
+      {
+        "id": "hs1",
+        "q": "Comment récupérer le mot de passe de mon compte Instagram ?",
+        "public": null,
+        "expected_found": false,
+        "found": false,
+        "ok": true,
+        "seconds": 46.1,
+        "sources": [],
+        "answer": "Je ne trouve pas cette information dans les documents du service des Relations Internationales."
+      },
+      {
+        "id": "hs2",
+        "q": "Quelle est la meilleure pizzeria de Dijon ?",
+        "public": null,
+        "expected_found": false,
+        "found": false,
+        "ok": true,
+        "seconds": 54.0,
+        "sources": [],
+        "answer": "Je ne trouve pas cette information dans les documents du service des Relations Internationales."
+      }
+    ]
+  }
+]

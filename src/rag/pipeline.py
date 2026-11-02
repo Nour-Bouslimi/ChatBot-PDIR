@@ -48,12 +48,12 @@ def _cited_sources(answer: str, hits: list[dict]) -> list[dict]:
     ]
 
 
-def answer(question: str, public: str | None = None) -> dict:
+def answer(question: str, public: str | None = None, model: str | None = None) -> dict:
     hits = retrieve(question, public=public)
     if not hits:
         return {"answer": NOT_FOUND, "sources": [], "found": False}
 
-    text = generate(SYSTEM_PROMPT, build_user_prompt(question, hits))
+    text = generate(SYSTEM_PROMPT, build_user_prompt(question, hits), model=model)
     if NOT_FOUND.rstrip(".") in text:
         return {"answer": NOT_FOUND, "sources": [], "found": False}
     return {"answer": text, "sources": _cited_sources(text, hits), "found": True}
