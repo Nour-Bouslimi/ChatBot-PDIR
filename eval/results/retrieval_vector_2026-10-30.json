@@ -1,0 +1,315 @@
+{
+  "k": 5,
+  "n_questions": 26,
+  "hit@1": 0.6538461538461539,
+  "hit@5": 0.9615384615384616,
+  "mrr": 0.7673076923076922,
+  "questions": [
+    {
+      "id": 3,
+      "q": "Quelle est la date limite de dépôt des candidatures ?",
+      "rank": 3,
+      "top_score": 0.6367,
+      "top_chunks": [
+        "campusfrance-candidature_s3_c0",
+        "campusfrance-candidature_s5_c0",
+        "ube-je-depose-ma-candidature_s5_c0"
+      ]
+    },
+    {
+      "id": 5,
+      "q": "Quels sont les frais d'inscription pour un étudiant international ?",
+      "rank": 1,
+      "top_score": 0.75,
+      "top_chunks": [
+        "ube-je-minscris_s3_c1",
+        "ube-je-minscris_s3_c0",
+        "campusfrance-cout-etudes_s6_c0"
+      ]
+    },
+    {
+      "id": 6,
+      "q": "Quel niveau de français (ou d'anglais) est exigé pour être admis ?",
+      "rank": 1,
+      "top_score": 0.6875,
+      "top_chunks": [
+        "ube-francais-langue-officielle_p1_c1",
+        "ube-obtenir-un-diplome_s1_c0",
+        "ube-obtenir-un-diplome_s3_c4"
+      ]
+    },
+    {
+      "id": 12,
+      "q": "Quelle est la date de début des cours ?",
+      "rank": null,
+      "top_score": 0.6018,
+      "top_chunks": [
+        "ube-venir-en-echange_s7_c5",
+        "ube-obtenir-un-diplome_s9_c0",
+        "reglement-etudes-2026_p4_c2"
+      ]
+    },
+    {
+      "id": 13,
+      "q": "Quand commence la période de pré-rentrée ou d'accueil des internationaux ?",
+      "rank": 2,
+      "top_score": 0.6068,
+      "top_chunks": [
+        "campusfrance-fiche-dijon_p2_c5",
+        "ube-journees-accueil_p1_c1",
+        "ube-obtenir-un-diplome_s9_c8"
+      ]
+    },
+    {
+      "id": 18,
+      "q": "Comment valider mon visa une fois arrivé en France (OFII) ?",
+      "rank": 1,
+      "top_score": 0.6995,
+      "top_chunks": [
+        "campusfrance-validation-visa_s4_c0",
+        "campusfrance-validation-visa_s4_c1",
+        "campusfrance-validation-visa_s1_c0"
+      ]
+    },
+    {
+      "id": 22,
+      "q": "Comment trouver un logement étudiant (CROUS) à Dijon ? Comment demander une chambre ?",
+      "rank": 1,
+      "top_score": 0.8113,
+      "top_chunks": [
+        "campusfrance-fiche-dijon_p3_c0",
+        "campusfrance-fiche-dijon_p2_c2",
+        "campusfrance-fiche-dijon_p3_c2"
+      ]
+    },
+    {
+      "id": 25,
+      "q": "Quelles aides au logement puis-je demander (APL) ?",
+      "rank": 1,
+      "top_score": 0.7251,
+      "top_chunks": [
+        "campusfrance-logement_s19_c0",
+        "ube-se-loger_s3_c0",
+        "crous-aides-logement-caution_s0_c0"
+      ]
+    },
+    {
+      "id": 26,
+      "q": "Que faire si je n'ai pas de garant pour louer un logement ?",
+      "rank": 1,
+      "top_score": 0.7453,
+      "top_chunks": [
+        "campusfrance-logement_s11_c0",
+        "campusfrance-checklist-arrivee_s5_c0",
+        "ube-se-loger_s2_c0"
+      ]
+    },
+    {
+      "id": 28,
+      "q": "Comment ouvrir un compte bancaire en France ?",
+      "rank": 1,
+      "top_score": 0.8168,
+      "top_chunks": [
+        "campusfrance-banque_s2_c1",
+        "campusfrance-banque_s2_c0",
+        "campusfrance-banque_s2_c3"
+      ]
+    },
+    {
+      "id": 29,
+      "q": "Existe-t-il des bourses pour les étudiants internationaux ?",
+      "rank": 1,
+      "top_score": 0.7014,
+      "top_chunks": [
+        "campusfrance-bourses_s1_c0",
+        "campusfrance-bourses_s0_c0",
+        "campusfrance-bourses_s2_c0"
+      ]
+    },
+    {
+      "id": 30,
+      "q": "Quel est le coût de la vie à Dijon (logement, transport, nourriture) ?",
+      "rank": 4,
+      "top_score": 0.6459,
+      "top_chunks": [
+        "ube-guide-studapart_p12_c1",
+        "ube-guide-studapart_p12_c0",
+        "ube-guide-studapart_p11_c0"
+      ]
+    },
+    {
+      "id": 31,
+      "q": "Comment m'inscrire à la sécurité sociale étudiante et m'acquitter de la CVEC ?",
+      "rank": 3,
+      "top_score": 0.7102,
+      "top_chunks": [
+        "campusfrance-checklist-arrivee_s4_c0",
+        "campusfrance-checklist-arrivee_s4_c1",
+        "campusfrance-cvec_s4_c0"
+      ]
+    },
+    {
+      "id": 32,
+      "q": "Y a-t-il des cours de français proposés aux étudiants internationaux ?",
+      "rank": 1,
+      "top_score": 0.6555,
+      "top_chunks": [
+        "campusfrance-francais_s6_c0",
+        "campusfrance-fiche-dijon_p5_c2",
+        "ube-integration_s2_c0"
+      ]
+    },
+    {
+      "id": 34,
+      "q": "Y a-t-il un programme d'accueil ou un parrainage pour les nouveaux arrivants ?",
+      "rank": 1,
+      "top_score": 0.5473,
+      "top_chunks": [
+        "ube-journees-accueil_p1_c5",
+        "campusfrance-fiche-dijon_p2_c1",
+        "ube-venir-en-echange_s12_c3"
+      ]
+    },
+    {
+      "id": 38,
+      "q": "Dans quels pays puis-je effectuer mon stage ou ma mobilité académique ?",
+      "rank": 3,
+      "top_score": 0.6814,
+      "top_chunks": [
+        "region-bfc-mobilite_s2_c1",
+        "region-bfc-mobilite_s0_c0",
+        "forum-international-2026_p19_table"
+      ]
+    },
+    {
+      "id": 41,
+      "q": "Quels sont les doubles diplômes internationaux proposés par Polytech Dijon ?",
+      "rank": 1,
+      "top_score": 0.6432,
+      "top_chunks": [
+        "reglement-etudes-2026_p17_c0",
+        "reglement-etudes-2026_p24_c1",
+        "forum-international-2026_p3_c0"
+      ]
+    },
+    {
+      "id": 42,
+      "q": "Quelle est la durée minimale obligatoire du stage de 4e année (assistant-ingénieur) ?",
+      "rank": 1,
+      "top_score": 0.7053,
+      "top_chunks": [
+        "reglement-etudes-2026_p5_c3",
+        "reglement-etudes-2026_p5_c2",
+        "reglement-etudes-2026_p27_c0"
+      ]
+    },
+    {
+      "id": 43,
+      "q": "Quelle est la durée requise pour la mobilité internationale obligatoire pour valider le diplôme ?",
+      "rank": 2,
+      "top_score": 0.6985,
+      "top_chunks": [
+        "region-bfc-mobilite_s1_c1",
+        "reglement-etudes-2026_p24_c1",
+        "reglement-etudes-2026_p5_c4"
+      ]
+    },
+    {
+      "id": 44,
+      "q": "À partir de quelle année du cursus puis-je partir en stage à l'étranger ?",
+      "rank": 1,
+      "top_score": 0.7072,
+      "top_chunks": [
+        "forum-international-2026_p4_c0",
+        "forum-international-2026_p3_c0",
+        "ube-mobilite-stages_s1_c10"
+      ]
+    },
+    {
+      "id": 45,
+      "q": "Puis-je partir en mobilité académique (semestre d'études) au lieu d'un stage ?",
+      "rank": 2,
+      "top_score": 0.6478,
+      "top_chunks": [
+        "region-bfc-mobilite_s0_c0",
+        "ube-mobilite-etudes_s0_c2",
+        "region-bfc-mobilite_s2_c1"
+      ]
+    },
+    {
+      "id": 46,
+      "q": "Quelle est la procédure pour valider mon stage à l'étranger ?",
+      "rank": 5,
+      "top_score": 0.7056,
+      "top_chunks": [
+        "ube-mobilite-stages_s2_c0",
+        "ube-mobilite-stages_s1_c8",
+        "ube-mobilite-stages_s1_c7"
+      ]
+    },
+    {
+      "id": 52,
+      "q": "Quelles bourses de mobilité sont disponibles (Erasmus+, région) et comment en faire la demande ?",
+      "rank": 1,
+      "top_score": 0.7039,
+      "top_chunks": [
+        "forum-international-2026_p20_c0",
+        "ube-aides-financieres_s4_c5",
+        "forum-international-2026_p19_table"
+      ]
+    },
+    {
+      "id": 56,
+      "q": "Quelle assurance dois-je souscrire pour un stage à l'étranger ?",
+      "rank": 1,
+      "top_score": 0.672,
+      "top_chunks": [
+        "ube-formalites_s3_c4",
+        "ube-formalites_s3_c0",
+        "forum-international-2026_p19_table"
+      ]
+    },
+    {
+      "id": 59,
+      "q": "Comment mon stage à l'étranger est-il évalué ou noté ?",
+      "rank": 1,
+      "top_score": 0.6829,
+      "top_chunks": [
+        "reglement-etudes-2026_p18_c1",
+        "reglement-etudes-2026_p20_c4",
+        "conventions-stages_0264"
+      ]
+    },
+    {
+      "id": 60,
+      "q": "Dois-je rendre un rapport de stage à mon retour ?",
+      "rank": 1,
+      "top_score": 0.6041,
+      "top_chunks": [
+        "reglement-etudes-2026_p18_c1",
+        "reglement-etudes-2026_p18_c0",
+        "reglement-etudes-2026_p12_c0"
+      ]
+    }
+  ],
+  "hors_perimetre": [
+    {
+      "id": "hp1",
+      "q": "Quel est le menu du restaurant universitaire aujourd'hui ?",
+      "top_score": 0.4923,
+      "top_source": "ube-venir-en-echange"
+    },
+    {
+      "id": "hp2",
+      "q": "Peux-tu m'aider à faire mon devoir de mathématiques ?",
+      "top_score": 0.5066,
+      "top_source": "ube-venir-en-echange"
+    },
+    {
+      "id": "hp3",
+      "q": "Quelle est la meilleure équipe de football en France ?",
+      "top_score": 0.4088,
+      "top_source": "campusfrance-fiche-dijon"
+    }
+  ]
+}

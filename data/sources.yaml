@@ -38,6 +38,15 @@ sources:
     theme: reglement       # durées de stage, mobilité obligatoire, procédure DRI, évaluation
     date: 2026-09-01
 
+  - id: polytech-green-2026
+    title: "Polytech Green – Bourses Erasmus+ écoresponsables du réseau Polytech 2026-2027"
+    type: pdf
+    file: pdf/Informations Polytech Green 26-27 - XS.pdf
+    public: sortant
+    theme: bourses         # montants, transport vert, inclusion, procédure de candidature
+    date: 2026-11-04
+    image_pages: [6, 7, 8, 9, 10]   # tableaux à cellules fusionnées et schéma de procédure : texte brut mal ordonné
+
   - id: conventions-stages
     type: xlsx
     file: private/Partenaires stages XS.xlsx   # données personnelles → anonymisé par load_stages_xlsx.py
