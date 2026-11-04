@@ -35,8 +35,8 @@ Les documents sources et les fichiers générés ne sont **pas dans git** (confi
 | Fichier | À placer dans |
 |---|---|
 | `Partenaires stages XS.xlsx` (données personnelles, ne jamais commiter) | `data/raw/private/` |
-| `Forum International Version Finale.pdf`, `Présentation UQAC.pdf`, `Reglement des études cycle ingenieur 2026 Polytech Dijon.pdf` | `data/raw/pdf/` |
-| `forum-international-2026_p16.md` … `_p19.md` (tableaux vérifiés) | `data/processed/review/` |
+| `Forum International Version Finale.pdf`, `Présentation UQAC.pdf`, `Reglement des études cycle ingenieur 2026 Polytech Dijon.pdf`, `Informations Polytech Green 26-27 - XS.pdf` | `data/raw/pdf/` |
+| `forum-international-2026_p16.md` … `_p19.md`, `polytech-green-2026_p6.md` … `_p10.md` (tableaux vérifiés) | `data/processed/review/` |
 
 ⚠ Ne pas mettre `FAQ-ChatBot.pdf` dans `data/raw/pdf/` : c'est le jeu d'évaluation (`eval/questions.yaml`), pas une source.
 
@@ -48,7 +48,7 @@ $py = ".\.venv\Scripts\python.exe"
 & $py -m src.ingestion.load_stages_xlsx           # Excel anonymisé → data/processed/stages_*.jsonl
 & $py -m src.ingestion.scrape_web                 # 55 sources en ligne → data/processed/<id>.json (~2 min)
 & $py -m src.ingestion.extract_tables --verified  # tableaux vérifiés (review/*.md) → <id>_tables.json
-& $py -m src.ingestion.chunker                    # tout → data/processed/chunks.jsonl
+& $py -m src.ingestion.chunker                    # tout → data/processed/chunks.jsonl (1 498 chunks attendus)
 ```
 
 | Script | Rôle |
@@ -72,7 +72,7 @@ Il faut le reconstruire **à chaque modification des chunks** (nouvelle source, 
 
 ```powershell
 ollama pull bge-m3                                # une seule fois
-& $py -m src.indexing.build_index                 # ~15 min (1 475 chunks, GPU) → vectorstore/
+& $py -m src.indexing.build_index                 # ~15 min (1 498 chunks, GPU) → vectorstore/
 & $py -m eval.test_retrieval                      # évaluation sur la FAQ du PDIR
 ```
 
@@ -89,7 +89,7 @@ Résultats actuels (recherche vectorielle seule, 26 questions) : hit@1 65 %, hit
 Répartition des rôles, contrats entre modules et règles Git : voir [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ```
-data/        sources.yaml (59 sources), documents bruts (raw/) et extraits (processed/)
+data/        sources.yaml (60 sources), documents bruts (raw/) et extraits (processed/)
 src/         ingestion/ · indexing/ · rag/ · api/ · ui/
 eval/        questions.yaml (61 questions de la FAQ PDIR + hors périmètre), test_retrieval.py, bilans
 vectorstore/ index ChromaDB (généré par build_index, hors git)
