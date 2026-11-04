@@ -37,15 +37,16 @@ def _cited_sources(answer: str, hits: list[dict]) -> list[dict]:
     """Passages cités dans la réponse ([1], [2]…), dans l'ordre des numéros ; tous si aucun n'est cité."""
     cited = sorted({int(n) for n in re.findall(r"\[(\d+)\]", answer) if 1 <= int(n) <= len(hits)})
     chunks = [hits[n - 1]["chunk"] for n in cited] if cited else [h["chunk"] for h in hits]
-    return [
-        {
+    sources = {}
+    for c in chunks:
+        key = (c["source_id"], c.get("page"), c.get("url"))  # une seule entrée par document et par page
+        sources.setdefault(key, {
             "source_id": c["source_id"],
             "page": c.get("page"),
             "url": c.get("url"),
             "excerpt": c["text"][:EXCERPT_LEN],
-        }
-        for c in chunks
-    ]
+        })
+    return list(sources.values())
 
 
 def answer(question: str, public: str | None = None, model: str | None = None) -> dict:
