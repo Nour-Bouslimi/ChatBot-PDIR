@@ -1,0 +1,31 @@
+# Questions HORS PÉRIMÈTRE : le chatbot doit répondre qu'il ne sait pas (retrieve() renvoie []).
+# Servent à choisir et vérifier le seuil de pertinence (MIN_VECTOR_SCORE, src/rag/retriever.py).
+# hp1-hp3 : reprises de eval/questions.yaml ; hp4-hp24 : ajoutées pour le module retriever (Membre 2).
+# Mélange de questions sans rapport (culture générale, sport, code) et de questions proches
+# du domaine sans être du ressort du service RI (Dijon, restaurants, piscine…), plus difficiles.
+
+questions:
+  - {id: hp1, public: tous, q: "Quel est le menu du restaurant universitaire aujourd'hui ?"}
+  - {id: hp2, public: tous, q: "Peux-tu m'aider à faire mon devoir de mathématiques ?"}
+  - {id: hp3, public: tous, q: "Quelle est la meilleure équipe de football en France ?"}
+  - {id: hp4, public: tous, q: "Quelle est la capitale de l'Australie ?"}
+  - {id: hp5, public: tous, q: "Qui a gagné la coupe du monde de football en 2022 ?"}
+  - {id: hp6, public: tous, q: "Quelle est la recette du bœuf bourguignon ?"}
+  - {id: hp7, public: tous, q: "Comment écrire une boucle for en Python ?"}
+  - {id: hp8, public: tous, q: "Quelle météo fera-t-il à Dijon demain ?"}
+  - {id: hp9, public: tous, q: "Quels films sortent au cinéma cette semaine ?"}
+  - {id: hp10, public: tous, q: "Comment soigner un rhume rapidement ?"}
+  - {id: hp11, public: tous, q: "Écris-moi un poème sur l'automne."}
+  - {id: hp12, public: tous, q: "Quel est le prix du dernier iPhone ?"}
+  - {id: hp13, public: tous, q: "Comment changer le mot de passe de mon compte Instagram ?"}
+  - {id: hp14, public: tous, q: "Quelle est la population de la Chine ?"}
+  - {id: hp15, public: tous, q: "Comment fonctionne un moteur électrique ?"}
+  - {id: hp16, public: tous, q: "Quel est le meilleur restaurant de pizza à Dijon ?"}
+  - {id: hp17, public: tous, q: "Comment devenir pilote de ligne ?"}
+  - {id: hp18, public: tous, q: "Peux-tu traduire « bonjour » en japonais ?"}
+  - {id: hp19, public: tous, q: "Quels sont les horaires de la piscine olympique de Dijon ?"}
+  - {id: hp20, public: tous, q: "Comment réparer l'écran de mon ordinateur portable ?"}
+  - {id: hp21, public: tous, q: "Qui est le président des États-Unis ?"}
+  - {id: hp22, public: tous, q: "Combien de calories y a-t-il dans une pomme ?"}
+  - {id: hp23, public: tous, q: "Comment jouer aux échecs ?"}
+  - {id: hp24, public: tous, q: "Quel est le résultat du match du PSG hier soir ?"}
