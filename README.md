@@ -84,6 +84,26 @@ ollama pull bge-m3                                # une seule fois
 
 Résultats actuels (recherche vectorielle seule, 26 questions) : hit@1 65 %, hit@5 96 %, MRR 0,77 — détails et analyse dans [`eval/indexation.md`](eval/indexation.md).
 
+## Poser une question et lancer l'API
+
+Prérequis : l'index est construit (section précédente) et Ollama tourne.
+
+```powershell
+& $py -m src.rag.pipeline "Quelle est la durée minimale du stage de 4e année ?" --public sortant
+& $py -m src.rag.pipeline "Bonjour" --model llama3.2:3b   # --model : autre modèle que config.yaml
+& $py -m uvicorn src.api.main:app --reload                # API → tester sur http://127.0.0.1:8000/docs
+```
+
+| Élément | Rôle |
+|---|---|
+| `answer(question, public)` (`src/rag/pipeline.py`) | Recherche + génération. Renvoie `{"answer", "sources", "found", "type"}` ; `public` : `entrant`, `sortant` ou vide (tous) |
+| `type` | `answer` (réponse tirée des documents, sources citées) · `greeting` (bonjour, merci, « qui es-tu ? », réponse immédiate sans LLM) · `out_of_scope` (hors sujet) · `not_found` (dans le périmètre mais absent des documents, avec le contact RI) |
+| `POST /ask` | Reçoit `{"question", "public"}`, appelle `answer()` et renvoie sa réponse. C'est ce qu'appelle l'interface |
+| `GET /health` | Vérifie qu'Ollama répond, que les modèles (LLM + `bge-m3`) sont installés et que l'index existe (`503` sinon) |
+| `eval.compare_models` | Compare plusieurs LLM sur les mêmes questions (qualité, temps). Options : `--models a,b`, `--tag <nom>` |
+
+Sans carte graphique, une réponse prend 1 à 3 min avec `llama3.2:3b` et 1 à 9 min avec `qwen3:8b` (modèle de `config.yaml`) : l'interface doit afficher un indicateur de chargement.
+
 ## Organisation
 
 Répartition des rôles, contrats entre modules et règles Git : voir [CONTRIBUTING.md](CONTRIBUTING.md).
