@@ -2,12 +2,35 @@
 
     SYSTEM_PROMPT                      règles de réponse (français, sources uniquement, citations, refus)
     build_user_prompt(question, hits)  passages numérotés [1], [2]… + question
+    OUT_OF_SCOPE, not_found_message()  messages de refus affichés (hors sujet / information absente)
 
 `hits` a le format de retrieve() / search_vector() : [{"chunk": {...}, "score": float}, ...]
 """
 
-# Phrase de refus exacte : pipeline.py la détecte pour renvoyer found=False
+# Réponses exactes du LLM quand il ne peut pas répondre : pipeline.py les détecte pour renvoyer found=False
 NOT_FOUND = "Je ne trouve pas cette information dans les documents du service des Relations Internationales."
+OUT_OF_SCOPE_TAG = "HORS_SUJET"
+
+# Messages affichés à l'étudiant (Markdown)
+OUT_OF_SCOPE = """Je ne peux répondre qu'aux questions liées aux **Relations Internationales de Polytech Dijon** : \
+les mobilités à l'étranger (stages, semestres, bourses Erasmus+, Polytech Green…) et l'accueil des étudiants \
+internationaux (admission, visa, logement, Campus France…).
+
+Essayez par exemple : *« Quel est le montant de la bourse Erasmus+ pour un stage en Allemagne ? »*"""
+
+RI_CONTACTS = {
+    "sortant": "exchange.outgoing.students@ube.fr",
+    "entrant": "exchange.incoming.students@ube.fr",
+}
+
+
+def not_found_message(public: str | None) -> str:
+    """Cas B : la question est dans le périmètre, mais la réponse n'est pas dans les documents."""
+    if public in RI_CONTACTS:
+        contact = RI_CONTACTS[public]
+    else:
+        contact = f"{RI_CONTACTS['sortant']} (départs) ou {RI_CONTACTS['entrant']} (arrivées)"
+    return f"{NOT_FOUND}\n\nPour obtenir cette information, contactez le service des Relations Internationales : {contact}."
 
 SYSTEM_PROMPT = f"""Tu es l'assistant du service des Relations Internationales de Polytech Dijon \
 (Université Bourgogne Europe). Tu réponds aux questions des étudiants internationaux qui arrivent \
@@ -19,9 +42,13 @@ Règles :
 même si tu penses la connaître.
 3. Cite la source de chaque information avec le numéro du passage entre crochets, ex. [1] ou [2][3].
 4. Recopie exactement les montants, dates, durées et noms : ne les calcule pas et ne les arrondis pas.
-5. Si les passages ne permettent pas de répondre, ou si la question ne concerne pas les relations \
-internationales de Polytech Dijon, réponds exactement : « {NOT_FOUND} » et rien d'autre.
-6. Si les passages ne répondent qu'en partie, donne ce qu'ils contiennent et précise ce qui manque."""
+5. Si la question n'a aucun rapport avec les études, la mobilité internationale ou l'accueil des \
+étudiants à Polytech Dijon (ex. restaurants, réseaux sociaux, culture générale), réponds exactement : \
+{OUT_OF_SCOPE_TAG} et rien d'autre.
+6. Si la question concerne bien ces sujets mais que les passages ne permettent pas d'y répondre, \
+réponds exactement : « {NOT_FOUND} » et rien d'autre.
+7. Si les passages ne répondent qu'en partie, donne ce qu'ils contiennent, précise ce qui manque \
+et invite l'étudiant à contacter le service des Relations Internationales pour le reste."""
 
 
 def format_passage(n: int, chunk: dict) -> str:
