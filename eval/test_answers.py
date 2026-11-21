@@ -23,9 +23,13 @@ Usage :
     python -m eval.test_answers --ids 42,43,hp1      # quelques questions seulement
     python -m eval.test_answers --model llama3.2:3b  # autre modèle Ollama
     python -m eval.test_answers --tag essai2         # nomme l'essai (autre fichier de résultats)
+    python -m eval.test_answers --bilan              # bilan des réponses déjà enregistrées, sans LLM
+Vérifications automatiques (check) : refus à tort, bonne source citée, réponse sans citation [n],
+hors sujet bien refusé. La justesse de chaque réponse se note ensuite à la main.
 Résultats : eval/results/answers_<modèle>[_<tag>].jsonl (une ligne JSON par question).
 """
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -99,6 +103,67 @@ def ask(q: dict, model: str) -> dict:
     }
 
 
+def check(row: dict) -> dict:
+    """Vérifications automatiques d'une réponse enregistrée (sans rappeler le LLM).
+
+    Questions FAQ :
+      - refus_a_tort  : le chatbot n'a pas répondu (type ≠ "answer")
+      - source_ok     : au moins une source citée fait partie des sources attendues
+      - sans_citation : réponse sans aucun numéro [n] → rien ne la relie aux documents,
+                        risque d'information inventée (à relire en priorité)
+    Questions hors sujet :
+      - refus_ok      : le chatbot a refusé comme hors sujet (type "out_of_scope", cas A)
+    La justesse de la réponse (correcte / partielle / fausse) et l'invention se jugent à la main.
+    """
+    if not row["in_scope"]:
+        return {"refus_ok": row["type"] == "out_of_scope"}
+    answered = row["type"] == "answer"
+    cited = {s["source_id"] for s in row["sources"]}
+    return {
+        "refus_a_tort": not answered,
+        "source_ok": bool(cited & set(row["expected_source"])) if answered else None,
+        "sans_citation": answered and not re.search(r"\[\d+\]", row["answer"]),
+    }
+
+
+def print_report(rows: list[dict]) -> None:
+    """Bilan des vérifications automatiques, avec la liste des questions à regarder."""
+    faq = [r | check(r) for r in rows if r["in_scope"]]
+    hp = [r | check(r) for r in rows if not r["in_scope"]]
+    print("\n=== Bilan des vérifications automatiques ===")
+
+    if faq:
+        answered = [r for r in faq if not r["refus_a_tort"]]
+        print(f"Questions FAQ ({len(faq)}) :")
+        print(f"  répondues                  : {len(answered)}/{len(faq)}")
+        print(f"  bonne source citée         : {sum(r['source_ok'] for r in answered)}/{len(answered)} répondues")
+        print(f"  réponses sans citation [n] : {sum(r['sans_citation'] for r in answered)}")
+        for r in faq:
+            if r["refus_a_tort"]:
+                why = ("information absente des documents (cas B)" if r["type"] == "not_found"
+                       else f"{r['type']}")
+                print(f"  ✗ refus à tort  Q{r['id']:<4} [{r['refused_by']}, score {r['best_vector']}] {why}")
+            elif not r["source_ok"]:
+                cited = ", ".join(s["source_id"] for s in r["sources"]) or "-"
+                print(f"  ? autre source  Q{r['id']:<4} cite {cited}")
+            if r["sans_citation"]:
+                print(f"  ? sans citation Q{r['id']:<4} (à relire : information inventée ?)")
+
+    if hp:
+        print(f"Hors sujet ({len(hp)}) :")
+        print(f"  refusées (out_of_scope)    : {sum(r['refus_ok'] for r in hp)}/{len(hp)}"
+              f"  dont {sum(r['refused_by'] == 'seuil' for r in hp)} par le seuil,"
+              f" {sum(r['refused_by'] == 'llm' for r in hp)} par le LLM")
+        for r in hp:
+            if not r["refus_ok"]:
+                print(f"  ✗ non refusée   {r['id']:<5} type {r['type']} [score {r['best_vector']}] {r['q'][:50]}")
+
+    if rows:
+        llm = [r for r in rows if r["refused_by"] != "seuil"]
+        print(f"Temps moyen : {sum(r['seconds'] for r in rows) / len(rows):.1f} s par question"
+              + (f" ({sum(r['seconds'] for r in llm) / len(llm):.0f} s quand le LLM est appelé)" if llm else ""))
+
+
 def main(args: list[str]) -> None:
     which = args[args.index("--set") + 1] if "--set" in args else "all"
     ids = args[args.index("--ids") + 1].split(",") if "--ids" in args else None
@@ -111,10 +176,11 @@ def main(args: list[str]) -> None:
         questions = [q for q in questions if q["id"] in ids]
     out = results_path(model, tag)
     done = load_done(out)
-    todo = [q for q in questions if q["id"] not in done]
+    todo = [] if "--bilan" in args else [q for q in questions if q["id"] not in done]
 
+    n_done = sum(q["id"] in done for q in questions)
     print(f"Modèle {model} | seuil retrieve {MIN_VECTOR_SCORE} | {len(questions)} questions, "
-          f"{len(questions) - len(todo)} déjà faites, {len(todo)} à poser → {out}\n")
+          f"{n_done} déjà faites, {len(todo)} à poser → {out}\n")
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     for n, q in enumerate(todo, start=1):
@@ -128,16 +194,7 @@ def main(args: list[str]) -> None:
         print(f"        {'✓' if row['type'] == expected else '✗'} {row['type']}{by}  {row['seconds']} s  "
               f"sources : {', '.join(s['source_id'] for s in row['sources']) or '-'}", flush=True)
 
-    rows = [done[q["id"]] for q in questions if q["id"] in done]
-    faq = [r for r in rows if r["in_scope"]]
-    hp = [r for r in rows if not r["in_scope"]]
-    print("\n=== Bilan ===")
-    if faq:
-        print(f"Questions FAQ : {sum(r['type'] == 'answer' for r in faq)}/{len(faq)} répondues")
-    if hp:
-        print(f"Hors sujet    : {sum(r['type'] == 'out_of_scope' for r in hp)}/{len(hp)} refusées (cas A)")
-    if rows:
-        print(f"Temps moyen   : {sum(r['seconds'] for r in rows) / len(rows):.1f} s par question")
+    print_report([done[q["id"]] for q in questions if q["id"] in done])
 
 
 if __name__ == "__main__":
