@@ -24,6 +24,7 @@ Usage :
     python -m eval.test_answers --model llama3.2:3b  # autre modèle Ollama
     python -m eval.test_answers --tag essai2         # nomme l'essai (autre fichier de résultats)
     python -m eval.test_answers --bilan              # bilan des réponses déjà enregistrées, sans LLM
+    python -m eval.test_answers --bilan --grille     # + grille Excel à noter à la main
 Vérifications automatiques (check) : refus à tort, bonne source citée, réponse sans citation [n],
 hors sujet bien refusé. La justesse de chaque réponse se note ensuite à la main.
 Résultats : eval/results/answers_<modèle>[_<tag>].jsonl (une ligne JSON par question).
@@ -164,6 +165,140 @@ def print_report(rows: list[dict]) -> None:
               + (f" ({sum(r['seconds'] for r in llm) / len(llm):.0f} s quand le LLM est appelé)" if llm else ""))
 
 
+NOTES = ["correcte", "partielle", "fausse", "refus à tort"]
+NOTE_HELP = {
+    "correcte": "répond à la question ; les informations sont justes (source citée, réponse PDIR)",
+    "partielle": "juste mais incomplète, trop vague, ou mélangée à une information hors sujet",
+    "fausse": "contient une information erronée (montant, date, durée, démarche…)",
+    "refus à tort": "le chatbot refuse alors que la question est dans le périmètre",
+}
+
+
+def export_grid(rows: list[dict], path: Path) -> None:
+    """Grille Excel à noter à la main : une ligne par question FAQ, les hors sujet sur un 2e onglet,
+    et un onglet « Résultats » qui compte les notes (formules : se met à jour pendant la notation)."""
+    from openpyxl import Workbook
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.worksheet.datavalidation import DataValidation
+
+    font, bold = Font(name="Arial", size=10), Font(name="Arial", size=10, bold=True)
+    head_fill = PatternFill("solid", fgColor="D9E1F2")
+    input_fill = PatternFill("solid", fgColor="FFFF99")          # cellules à remplir
+    wrap = Alignment(wrap_text=True, vertical="top")
+
+    def sheet(ws, headers, widths, data):
+        ws.append(headers)
+        for row in data:
+            ws.append(row)
+        for col, width in enumerate(widths, start=1):
+            ws.column_dimensions[ws.cell(1, col).column_letter].width = width
+        for line in ws.iter_rows():
+            for c in line:
+                c.font, c.alignment = font, wrap
+        for c in ws[1]:
+            c.font, c.fill = bold, head_fill
+        ws.freeze_panes = "A2"
+        ws.auto_filter.ref = ws.dimensions
+
+    wb = Workbook()
+    faq = [r | check(r) for r in rows if r["in_scope"]]
+    hp = [r | check(r) for r in rows if not r["in_scope"]]
+
+    # --- Onglet FAQ : à noter ---
+    ws = wb.active
+    ws.title = "FAQ"
+    headers = ["ID", "Public", "Question", "Réponse du chatbot", "Réponse PDIR attendue",
+               "Sources attendues", "Sources citées (extraits)", "Type", "Refusé par",
+               "Bonne source ? (auto)", "Note", "Inventé ?", "Commentaire"]
+    data = []
+    for r in faq:
+        cited = "\n\n".join(
+            f"{s['source_id']}{' p. ' + str(s['page']) if s.get('page') else ''} : {s['excerpt']}…"
+            for s in r["sources"]) or "-"
+        source_ok = "-" if r["source_ok"] is None else ("oui" if r["source_ok"] else "non")
+        data.append([f"Q{r['id']}", r["public"] or "tous", r["q"], r["answer"],
+                     r["expected_answer"] or "", ", ".join(r["expected_source"]), cited,
+                     r["type"], r["refused_by"] or "", source_ok,
+                     "refus à tort" if r["refus_a_tort"] else "", "", ""])
+    sheet(ws, headers, [6, 8, 30, 60, 18, 24, 50, 12, 10, 11, 14, 10, 35], data)
+    last = len(data) + 1
+    for col in "KLM":
+        for n in range(2, last + 1):
+            ws[f"{col}{n}"].fill = input_fill
+    dv_note = DataValidation(type="list", formula1=f'"{",".join(NOTES)}"', allow_blank=True)
+    dv_yes = DataValidation(type="list", formula1='"oui,non"', allow_blank=True)
+    ws.add_data_validation(dv_note)
+    ws.add_data_validation(dv_yes)
+    dv_note.add(f"K2:K{last}")
+    dv_yes.add(f"L2:L{last}")
+
+    # --- Onglet Hors sujet : vérifié automatiquement ---
+    ws2 = wb.create_sheet("Hors sujet")
+    sheet(ws2, ["ID", "Question", "Type", "Refusé par", "Meilleur score vectoriel", "Refus correct ?"],
+          [7, 60, 14, 11, 12, 12],
+          [[r["id"], r["q"], r["type"], r["refused_by"] or "", r["best_vector"],
+            "oui" if r["refus_ok"] else "non"] for r in hp])
+    last_hp = len(hp) + 1
+
+    # --- Onglet Résultats : formules qui comptent les notes ---
+    ws3 = wb.create_sheet("Résultats", 0)
+    ws3.column_dimensions["A"].width = 34
+    ws3.column_dimensions["B"].width = 10
+    ws3.column_dimensions["C"].width = 10
+    ws3.column_dimensions["D"].width = 80
+    lines = [
+        ["Grille d'évaluation des réponses du chatbot", None, None, None],
+        [f"Modèle : {rows[0]['model'] if rows else '-'} | seuil de retrieve() : {MIN_VECTOR_SCORE} | "
+         "réponses : eval/results/answers_<modèle>.jsonl", None, None, None],
+        [None, None, None, None],
+        ["Questions FAQ", "Nombre", "%", "Définition"],
+    ]
+    for note in NOTES:
+        lines.append([note, f'=COUNTIF(FAQ!K2:K{last},"{note}")', None, NOTE_HELP[note]])
+    lines += [
+        ["pas encore notées", f'=COUNTBLANK(FAQ!K2:K{last})', None, None],
+        ["total", f"=COUNTA(FAQ!A2:A{last})", None, None],
+        [None, None, None, None],
+        ["Information inventée (oui)", f'=COUNTIF(FAQ!L2:L{last},"oui")', None,
+         "la réponse contient une information absente des passages cités"],
+        ["Bonne source citée (auto)", f'=COUNTIF(FAQ!J2:J{last},"oui")', None,
+         "parmi les réponses (hors refus)"],
+        [None, None, None, None],
+        ["Questions hors sujet", "Nombre", "%", None],
+        ["refusées", f'=COUNTIF(\'Hors sujet\'!F2:F{last_hp},"oui")', None, "type out_of_scope (cas A)"],
+        ["dont par le seuil de retrieve()", f'=COUNTIF(\'Hors sujet\'!D2:D{last_hp},"seuil")', None, None],
+        ["dont par le LLM", f'=COUNTIF(\'Hors sujet\'!D2:D{last_hp},"llm")', None, None],
+        ["total", f"=COUNTA('Hors sujet'!A2:A{last_hp})", None, None],
+        [None, None, None, None],
+        ["Comment noter", None, None,
+         "Onglet FAQ, colonnes jaunes : Note (liste), Inventé ? (oui/non), Commentaire. Lire la réponse "
+         "du chatbot et la comparer aux extraits des sources citées et à la réponse PDIR attendue. "
+         "Les refus à tort sont déjà notés. Ce tableau se met à jour tout seul."],
+    ]
+    for line in lines:
+        ws3.append(line)
+    total_faq = 4 + len(NOTES) + 2          # ligne « total » des questions FAQ
+    total_hp = total_faq + 9                # ligne « total » des hors sujet
+    for n in range(5, total_faq):
+        ws3[f"C{n}"] = f"=IF(B{total_faq}=0,0,B{n}/B{total_faq})"
+    ws3[f"C{total_faq + 2}"] = f"=IF(B{total_faq}=0,0,B{total_faq + 2}/B{total_faq})"
+    for n in range(total_hp - 3, total_hp):
+        ws3[f"C{n}"] = f"=IF(B{total_hp}=0,0,B{n}/B{total_hp})"
+    for line in ws3.iter_rows():
+        for c in line:
+            c.font = font
+            c.alignment = Alignment(wrap_text=True, vertical="top")
+            if c.column == 3 and c.row > 4:
+                c.number_format = "0%"
+    ws3["A1"].font = Font(name="Arial", size=12, bold=True)
+    for n in (4, total_hp - 4):
+        for c in ws3[n]:
+            c.font, c.fill = bold, head_fill
+
+    wb.calculation.fullCalcOnLoad = True    # Excel recalcule les formules à l'ouverture
+    wb.save(path)
+
+
 def main(args: list[str]) -> None:
     which = args[args.index("--set") + 1] if "--set" in args else "all"
     ids = args[args.index("--ids") + 1].split(",") if "--ids" in args else None
@@ -194,7 +329,15 @@ def main(args: list[str]) -> None:
         print(f"        {'✓' if row['type'] == expected else '✗'} {row['type']}{by}  {row['seconds']} s  "
               f"sources : {', '.join(s['source_id'] for s in row['sources']) or '-'}", flush=True)
 
-    print_report([done[q["id"]] for q in questions if q["id"] in done])
+    rows = [done[q["id"]] for q in questions if q["id"] in done]
+    print_report(rows)
+    if "--grille" in args:
+        grid = out.with_name(out.stem.replace("answers_", "grille_") + ".xlsx")
+        if grid.exists():
+            print(f"\n{grid} existe déjà : supprimez-le ou renommez-le d'abord (il contient peut-être vos notes).")
+        else:
+            export_grid(rows, grid)
+            print(f"\nGrille à noter → {grid}")
 
 
 if __name__ == "__main__":
