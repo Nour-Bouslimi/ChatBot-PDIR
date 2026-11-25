@@ -50,6 +50,7 @@ sources:
   - id: conventions-stages
     type: xlsx
     file: private/Partenaires stages XS.xlsx   # données personnelles → anonymisé par load_stages_xlsx.py
+    outputs: [stages_conventions.jsonl, stages_par_pays.jsonl]
     public: sortant
     theme: stage
     date: 2026-10-24
@@ -455,6 +456,174 @@ sources:
     theme: bourses         # FAQ DSE / bourses / logement
     date: 2026-10-27
 
-  # ======================= MANQUANT (à trouver) =======================
-  # - Pages du site Polytech Dijon : https://polytech.ube.fr (ex. dates de rentrée : /dates-de-rentree-3)
+  # ================= Site de Polytech Dijon (polytech.ube.fr) =================
+  # Écartées : pages périmées de l'ex-ESIREM (candidatures 2022, CCINP 2023, actualités 2023),
+  # recherche, entreprises, boutique ; dossier d'inscription PDF (formulaire à remplir, sans information)
+  - id: polytech-dates-rentree
+    type: web
+    url: https://polytech.ube.fr/dates-de-rentree-3
+    public: tous
+    theme: scolarite       # rentrée par année et spécialité, vacances 2026-2027
+    date: 2026-11-25
+
+  - id: polytech-calendrier-2026-2027
+    title: "Calendrier annuel des cours 2026-2027 – Polytech Dijon"
+    type: xlsx
+    url: https://polytech.ube.fr/wp-content/uploads/2026/07/POLYTECH-DIJON_CAL_2026_2027-1.xlsx
+    outputs: [polytech_calendrier.jsonl]   # load_calendar_xlsx.py : 1 chunk par formation et par année
+    public: tous
+    theme: scolarite
+    date: 2026-04-28       # validé par le conseil de composante
+
+  - id: polytech-inscriptions
+    type: web
+    url: https://polytech.ube.fr/inscriptions
+    public: tous
+    theme: scolarite
+    date: 2026-11-25
+    image_urls:            # tableaux en image (tarifs, dates) → extract_tables.py
+      - https://polytech.ube.fr/wp-content/uploads/2026/06/Tableau-tarifs-inscriptions-5.png
+      - https://polytech.ube.fr/wp-content/uploads/2026/07/Tableau-dates-dinscriptions-image.png
+      - https://polytech.ube.fr/wp-content/uploads/2026/06/Tableau-dates-reinscriptions-image-1.png
+
+  - id: polytech-international
+    type: web
+    url: https://polytech.ube.fr/etudier-a-linternational
+    public: sortant
+    theme: semestre        # 4 mois à l'étranger, TOEIC 785, doubles diplômes, démarches, aides
+    date: 2026-11-25
+
+  - id: polytech-partenaires-internationaux
+    type: web
+    url: https://polytech.ube.fr/nos-partenaires
+    public: sortant
+    theme: semestre
+    date: 2026-11-25
+
+  - id: polytech-mobilites-reseau
+    type: web
+    url: https://polytech.ube.fr/mobilites-etudiantes
+    public: sortant
+    theme: semestre        # mobilités entre écoles du réseau Polytech
+    date: 2026-11-25
+
+  - id: polytech-campus-cameroun
+    type: web
+    url: https://polytech.ube.fr/campus-delocalise
+    public: tous
+    theme: admission
+    date: 2026-11-25
+
+  - id: polytech-admission-cycle-ingenieur
+    type: web
+    url: https://polytech.ube.fr/cycle-ingenieur
+    public: tous
+    theme: admission
+    date: 2026-11-25
+
+  - id: polytech-admission-cycle-preparatoire
+    type: web
+    url: https://polytech.ube.fr/cycle-preparatoire-2
+    public: tous
+    theme: admission
+    date: 2026-11-25
+
+  - id: polytech-cycle-preparatoire
+    type: web
+    url: https://polytech.ube.fr/cycle-preparatoire-formation
+    public: tous
+    theme: admission
+    date: 2026-11-25
+
+  - id: polytech-apprentissage
+    type: web
+    url: https://polytech.ube.fr/cycle-ingenieur-sous-statut-apprenti
+    public: tous
+    theme: admission
+    date: 2026-11-25
+
+  - id: polytech-apprentissage-candidature
+    type: web
+    url: https://polytech.ube.fr/candidature-cycle-ingenieur-sous-statut-apprenti
+    public: tous
+    theme: admission
+    date: 2026-11-25
+
+  - id: polytech-alternance
+    type: web
+    url: https://polytech.ube.fr/alternance
+    public: tous
+    theme: scolarite
+    date: 2026-11-25
+
+  - id: polytech-specialite-informatique
+    type: web
+    url: https://polytech.ube.fr/informatique-reseaux
+    public: tous
+    theme: scolarite
+    date: 2026-11-25
+
+  - id: polytech-specialite-electronique
+    type: web
+    url: https://polytech.ube.fr/electronique-systemes-numeriques
+    public: tous
+    theme: scolarite
+    date: 2026-11-25
+
+  - id: polytech-specialite-materiaux
+    type: web
+    url: https://polytech.ube.fr/materiaux
+    public: tous
+    theme: scolarite
+    date: 2026-11-25
+
+  - id: polytech-specialite-robotique
+    type: web
+    url: https://polytech.ube.fr/robotique-cobotique
+    public: tous
+    theme: scolarite
+    date: 2026-11-25
+
+  - id: polytech-double-cursus
+    type: web
+    url: https://polytech.ube.fr/double-cursus
+    public: tous
+    theme: scolarite
+    date: 2026-11-25
+
+  - id: polytech-masters
+    type: web
+    url: https://polytech.ube.fr/master
+    public: tous
+    theme: scolarite
+    date: 2026-11-25
+
+  - id: polytech-contacts
+    type: web
+    url: https://polytech.ube.fr/contacts
+    public: tous
+    theme: contacts
+    date: 2026-11-25
+
+  - id: polytech-acces
+    type: web
+    url: https://polytech.ube.fr/venir-a-lesirem
+    public: tous
+    theme: integration     # adresses et accès des campus de Dijon et du Creusot
+    date: 2026-11-25
+
+  - id: polytech-vie-campus
+    type: web
+    url: https://polytech.ube.fr/infrastructures-universitaires
+    public: tous
+    theme: integration
+    date: 2026-11-25
+
+  - id: polytech-associations
+    type: web
+    url: https://polytech.ube.fr/associations-etudiantes
+    public: tous
+    theme: integration
+    date: 2026-11-25
+
   # Écartés volontairement (hors périmètre RI) : Règlement intérieur 2026, Charte réseau bons comportements 2026
