@@ -36,7 +36,7 @@ Les documents sources et les fichiers générés ne sont **pas dans git** (confi
 |---|---|
 | `Partenaires stages XS.xlsx` (données personnelles, ne jamais commiter) | `data/raw/private/` |
 | `Forum International Version Finale.pdf`, `Présentation UQAC.pdf`, `Reglement des études cycle ingenieur 2026 Polytech Dijon.pdf`, `Informations Polytech Green 26-27 - XS.pdf` | `data/raw/pdf/` |
-| `forum-international-2026_p16.md` … `_p19.md`, `polytech-green-2026_p6.md` … `_p10.md` (tableaux vérifiés) | `data/processed/review/` |
+| `forum-international-2026_p16.md` … `_p19.md`, `polytech-green-2026_p6.md` … `_p10.md`, `polytech-inscriptions_img1.md` … `_img3.md` (tableaux vérifiés) | `data/processed/review/` |
 
 ⚠ Ne pas mettre `FAQ-ChatBot.pdf` dans `data/raw/pdf/` : c'est le jeu d'évaluation (`eval/questions.yaml`), pas une source.
 
@@ -46,15 +46,17 @@ Les documents sources et les fichiers générés ne sont **pas dans git** (confi
 $py = ".\.venv\Scripts\python.exe"
 & $py -m src.ingestion.load_pdf                   # PDF locaux → data/processed/<nom>.json
 & $py -m src.ingestion.load_stages_xlsx           # Excel anonymisé → data/processed/stages_*.jsonl
-& $py -m src.ingestion.scrape_web                 # 55 sources en ligne → data/processed/<id>.json (~2 min)
+& $py -m src.ingestion.load_calendar_xlsx         # calendrier annuel Polytech (Excel en ligne) → polytech_calendrier.jsonl
+& $py -m src.ingestion.scrape_web                 # 77 sources en ligne → data/processed/<id>.json (~3 min)
 & $py -m src.ingestion.extract_tables --verified  # tableaux vérifiés (review/*.md) → <id>_tables.json
-& $py -m src.ingestion.chunker                    # tout → data/processed/chunks.jsonl (1 498 chunks attendus)
+& $py -m src.ingestion.chunker                    # tout → data/processed/chunks.jsonl (1 615 chunks attendus)
 ```
 
 | Script | Rôle |
 |---|---|
 | `load_pdf` | Texte page par page ; signale les pages sans texte (images) |
 | `load_stages_xlsx` | Supprime nom, prénom et mails ; corrige les anomalies ; 1 chunk par convention + 1 synthèse par pays |
+| `load_calendar_xlsx` | Télécharge le calendrier 2026-2027 de Polytech Dijon ; 1 chunk rédigé par formation et par année (rentrée, semestres, vacances, départ en stage) |
 | `scrape_web` | Texte principal des pages (sans menus) et PDF en ligne ; cache dans `data/raw/` ; `--force` pour retélécharger |
 | `extract_tables` | Tableaux en image (`image_pages` dans `sources.yaml`) lus par un modèle de vision, **puis corrigés et vérifiés par l'équipe** avant indexation. Sans `--verified`, retranscrit les pages manquantes (voir [`eval/extraction_tableaux.md`](eval/extraction_tableaux.md)) |
 | `chunker` | Nettoie (en-têtes répétés), découpe (800 car., chevauchement 150), ajoute les métadonnées et retire les doublons |
@@ -72,7 +74,7 @@ Il faut le reconstruire **à chaque modification des chunks** (nouvelle source, 
 
 ```powershell
 ollama pull bge-m3                                # une seule fois
-& $py -m src.indexing.build_index                 # ~15 min (1 498 chunks, GPU) → vectorstore/
+& $py -m src.indexing.build_index                 # ~16 min (1 615 chunks, GPU) → vectorstore/
 & $py -m eval.test_retrieval                      # évaluation sur la FAQ du PDIR
 ```
 
@@ -109,7 +111,7 @@ Sans carte graphique, une réponse prend 1 à 3 min avec `llama3.2:3b` et 1 à 9
 Répartition des rôles, contrats entre modules et règles Git : voir [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ```
-data/        sources.yaml (60 sources), documents bruts (raw/) et extraits (processed/)
+data/        sources.yaml (83 sources), documents bruts (raw/) et extraits (processed/)
 src/         ingestion/ · indexing/ · rag/ · api/ · ui/
 eval/        questions.yaml (61 questions de la FAQ PDIR + hors périmètre), test_retrieval.py, bilans
 vectorstore/ index ChromaDB (généré par build_index, hors git)

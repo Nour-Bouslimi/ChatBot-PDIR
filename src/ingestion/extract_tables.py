@@ -1,11 +1,13 @@
-"""Extraction des tableaux en image des PDF avec un modèle de vision local (Ollama).
+"""Extraction des tableaux en image (PDF et pages web) avec un modèle de vision local (Ollama).
 
 Certaines pages (ex. grilles Erasmus+ du Forum, p.16-19) contiennent des tableaux
 insérés en image : load_pdf n'en extrait aucun texte. Ce script :
-  1. rend chaque page listée dans `image_pages` (data/sources.yaml) en PNG ;
+  1. rend chaque page listée dans `image_pages` (data/sources.yaml) en PNG, ou télécharge
+     chaque image listée dans `image_urls` (tableaux en image d'une page web) ;
   2. demande au modèle de vision de transcrire les tableaux en Markdown ;
   3. écrit data/processed/<id>_tables.json (même format que load_pdf)
-     et data/processed/review/<id>_p<N>.md pour la vérification humaine.
+     et data/processed/review/<id>_p<N>.md (page de PDF) ou <id>_img<N>.md (image web)
+     pour la vérification humaine.
 
 ⚠ Un modèle de vision peut se tromper sur un chiffre : chaque transcription doit être
   relue et comparée à l'image avant d'être indexée (champ "verified").
@@ -22,7 +24,10 @@ from pathlib import Path
 
 import ollama
 import pymupdf
+import requests
 import yaml
+
+from src.ingestion.scrape_web import HEADERS
 
 SOURCES = Path("data/sources.yaml")
 CONFIG = Path("config.yaml")
@@ -51,6 +56,22 @@ def render_page(pdf: Path, page: int, dpi: int) -> bytes:
         return doc[page - 1].get_pixmap(dpi=dpi).tobytes("png")
 
 
+def download_image(url: str) -> bytes:
+    resp = requests.get(url, headers=HEADERS, timeout=30)
+    resp.raise_for_status()
+    return resp.content
+
+
+def images_to_transcribe(src: dict, dpi: int) -> list[tuple[int, Path, callable]]:
+    """(numéro, fichier .md de relecture, fonction qui renvoie l'image) pour chaque tableau de la source."""
+    if src.get("image_urls"):
+        return [(n, REVIEW_DIR / f"{src['id']}_img{n}.md", lambda u=url: download_image(u))
+                for n, url in enumerate(src["image_urls"], start=1)]
+    pdf = RAW_DIR / src["file"]
+    return [(n, REVIEW_DIR / f"{src['id']}_p{n}.md", lambda n=n: render_page(pdf, n, dpi))
+            for n in src["image_pages"]]
+
+
 def transcribe(png: bytes, model: str, num_ctx: int) -> str:
     resp = ollama.chat(
         model=model,
@@ -65,11 +86,9 @@ def main(verified: bool, force: bool) -> None:
     sources = yaml.safe_load(SOURCES.read_text(encoding="utf-8"))["sources"]
     REVIEW_DIR.mkdir(parents=True, exist_ok=True)
 
-    for src in (s for s in sources if s.get("image_pages")):
-        pdf = RAW_DIR / src["file"]
+    for src in (s for s in sources if s.get("image_pages") or s.get("image_urls")):
         pages = []
-        for n in src["image_pages"]:
-            review = REVIEW_DIR / f"{src['id']}_p{n}.md"
+        for n, review, get_image in images_to_transcribe(src, config["dpi"]):
             if verified or (review.exists() and not force):
                 # Déjà transcrite (et éventuellement corrigée par un humain) : le .md fait foi
                 if not review.exists():
@@ -79,8 +98,8 @@ def main(verified: bool, force: bool) -> None:
             else:
                 print(f"{src['id']} p{n} → {config['model']}…", flush=True)
                 try:
-                    text = transcribe(render_page(pdf, n, config["dpi"]), config["model"], config["num_ctx"])
-                except ollama.ResponseError as e:  # une page en échec ne doit pas bloquer les autres
+                    text = transcribe(get_image(), config["model"], config["num_ctx"])
+                except (ollama.ResponseError, requests.RequestException) as e:  # une page en échec ne bloque pas les autres
                     print(f"  ✗ échec : {e}")
                     continue
                 review.write_text(text, encoding="utf-8")
@@ -93,7 +112,8 @@ def main(verified: bool, force: bool) -> None:
             })
 
         out = OUT_DIR / f"{src['id']}_tables.json"
-        data = {"source_id": src["id"], "type": "pdf_table", "file": pdf.name, "pages": pages}
+        data = {"source_id": src["id"], "type": "pdf_table" if src.get("image_pages") else "web_image_table",
+                "file": Path(src["file"]).name if src.get("file") else src.get("url"), "pages": pages}
         out.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"✓ {out} (verified={verified})")
 

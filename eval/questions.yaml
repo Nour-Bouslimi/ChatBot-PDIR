@@ -26,10 +26,10 @@ questions:
   - {id: 11, public: entrant, categorie: admission, q: "Existe-t-il des places réservées pour les étudiants en échange ? Quelle est la différence avec un étudiant en cursus classique ?", expected_source: []}
 
   # --- Dates et calendrier ---
-  - {id: 12, public: entrant, categorie: calendrier, q: "Quelle est la date de début des cours ?", expected_source: [ube-calendrier]}
+  - {id: 12, public: entrant, categorie: calendrier, q: "Quelle est la date de début des cours ?", expected_source: [ube-calendrier, polytech-dates-rentree, polytech-calendrier-2026-2027]}
   - {id: 13, public: entrant, categorie: calendrier, q: "Quand commence la période de pré-rentrée ou d'accueil des internationaux ?", expected_source: [ube-journees-accueil, ube-venir-en-echange]}
-  - {id: 14, public: entrant, categorie: calendrier, q: "Quel est le calendrier académique (semestres, vacances, examens) ?", expected_source: []}
-  - {id: 15, public: entrant, categorie: calendrier, q: "Jusqu'à quand puis-je m'inscrire après avoir été accepté ?", expected_source: []}
+  - {id: 14, public: entrant, categorie: calendrier, q: "Quel est le calendrier académique (semestres, vacances, examens) ?", expected_source: [polytech-calendrier-2026-2027, polytech-dates-rentree, ube-calendrier]}
+  - {id: 15, public: entrant, categorie: calendrier, q: "Jusqu'à quand puis-je m'inscrire après avoir été accepté ?", expected_source: [polytech-inscriptions, ube-je-minscris]}
 
   # --- Visa et titre de séjour ---
   - {id: 16, public: entrant, categorie: visa, q: "Ai-je besoin d'un visa pour étudier à Polytech Dijon ? Quel type et quels documents ?", expected_source: []}
@@ -66,7 +66,7 @@ questions:
   - {id: 38, public: sortant, categorie: partenaires, q: "Dans quels pays puis-je effectuer mon stage ou ma mobilité académique ?", expected_source: [conventions-stages, forum-international-2026]}
   - {id: 39, public: sortant, categorie: partenaires, q: "Y a-t-il des partenaires spécifiques selon ma filière (Informatique, Matériaux, Électronique, Robotique) ?", expected_source: []}
   - {id: 40, public: sortant, categorie: partenaires, q: "Puis-je choisir une entreprise moi-même, ou dois-je passer par un partenaire de l'école ?", expected_source: []}
-  - {id: 41, public: sortant, categorie: partenaires, q: "Quels sont les doubles diplômes internationaux proposés par Polytech Dijon ?", expected_source: [forum-international-2026, presentation-uqac, reglement-etudes-2026]}
+  - {id: 41, public: sortant, categorie: partenaires, q: "Quels sont les doubles diplômes internationaux proposés par Polytech Dijon ?", expected_source: [forum-international-2026, presentation-uqac, reglement-etudes-2026, polytech-international]}
 
   # --- Conditions et durée ---
   - {id: 42, public: sortant, categorie: duree, q: "Quelle est la durée minimale obligatoire du stage de 4e année (assistant-ingénieur) ?", expected_source: [reglement-etudes-2026, forum-international-2026], expected_answer: "3 à 4 mois"}
