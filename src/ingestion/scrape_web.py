@@ -13,6 +13,7 @@ Usage :
     python -m src.ingestion.scrape_web --force         # ignore le cache et retélécharge
 """
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -45,6 +46,11 @@ def strip_boilerplate(text: str) -> str:
         i = text.find(marker)
         if i >= 0:
             text = text[:i]
+    # Menu de navigation gardé en tête de certaines pages (polytech.ube.fr) : on repart du 1er titre
+    if text.startswith("Aller au contenu"):
+        m = re.search(r"^#", text, re.M)
+        if m:
+            text = text[m.start():]
     return text.strip()
 
 
@@ -101,7 +107,8 @@ def main(args: list[str]) -> None:
     ids = [a for a in args if not a.startswith("--")]
 
     sources = yaml.safe_load(SOURCES.read_text(encoding="utf-8"))["sources"]
-    online = [s for s in sources if s.get("url") and (not ids or s["id"] in ids)]
+    # Les fichiers Excel en ligne ont leur propre script (load_calendar_xlsx.py)
+    online = [s for s in sources if s.get("url") and s["type"] != "xlsx" and (not ids or s["id"] in ids)]
     for d in (RAW_WEB, RAW_PDF, OUT_DIR):
         d.mkdir(parents=True, exist_ok=True)
 

@@ -4,7 +4,8 @@ Entrées (data/processed/) :
   - <id>.json                  pages web et PDF téléchargés (scrape_web.py)
   - <nom du fichier>.json      PDF locaux (load_pdf.py), reliés à leur source via `file`
   - <id>_tables.json           tableaux en image (extract_tables.py) : seules les pages verified=true
-  - stages_*.jsonl             conventions de stage (load_stages_xlsx.py), déjà découpées
+  - fichiers `outputs` (xlsx)  déjà découpés : conventions de stage (load_stages_xlsx.py),
+                               calendrier annuel (load_calendar_xlsx.py)
 
 Sortie : data/processed/chunks.jsonl, au format du contrat (voir CONTRIBUTING.md) :
   {"id", "text", "source_id", "public", "theme", "page", "url", "date", + "title", "section"}
@@ -179,14 +180,17 @@ def chunks_from_web(src: dict, data: dict, size: int, overlap: int) -> list[dict
 
 #cette fonction chunks from tables permet de découper les pages de tableaux vérifiés (erasmus+) en chunks, en conservant le numéro de page pour les citations. Elle retourne une liste de dictionnaires représentant les chunks extraits des tableaux.
 def chunks_from_tables(src: dict, data: dict) -> list[dict]:
-    """Tableaux vérifiés : un chunk par page, jamais coupé (un tableau coupé perd ses en-têtes)."""
+    """Tableaux vérifiés : un chunk par page, jamais coupé (un tableau coupé perd ses en-têtes).
+    Image d'une page web : pas de numéro de page (la citation renvoie à l'URL)."""
     chunks = []
+    is_pdf = src["type"] == "pdf"
     for p in data["pages"]:
         if not p.get("verified"):
             print(f"  ⚠ {src['id']} p{p['page']} non vérifiée : ignorée")
             continue
         text = clean_text(p["text"])
-        chunks.append(make_chunk(src, text, f"{src['id']}_p{p['page']}_table", p["page"], src.get("title", ""), ""))
+        chunk_id = f"{src['id']}_{'p' if is_pdf else 'img'}{p['page']}_table"
+        chunks.append(make_chunk(src, text, chunk_id, p["page"] if is_pdf else None, src.get("title", ""), ""))
     return chunks
 
 #cette fonction load json permet de charger un fichier JSON à partir d'un chemin donné. Si le fichier existe, il est lu et converti en dictionnaire Python. Sinon, la fonction retourne None.
@@ -204,8 +208,8 @@ def main() -> None:
     all_chunks, missing = [], []
     for src in sources:
         if src["type"] == "xlsx":
-            # Déjà découpé par load_stages_xlsx.py
-            for name in ("stages_conventions.jsonl", "stages_par_pays.jsonl"):
+            # Déjà découpé par load_stages_xlsx.py / load_calendar_xlsx.py (fichiers listés dans `outputs`)
+            for name in src["outputs"]:
                 path = PROC / name
                 if path.exists():
                     all_chunks += [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines()]
@@ -258,7 +262,8 @@ def main() -> None:
     if empty:
         print("  ⚠ sources sans aucun chunk :", ", ".join(empty))
     if missing:
-        print("  ✗ sources non extraites (lancer load_pdf / scrape_web / load_stages_xlsx) :", ", ".join(missing))
+        print("  ✗ sources non extraites (lancer load_pdf / scrape_web / load_stages_xlsx / load_calendar_xlsx) :",
+              ", ".join(missing))
 
 
 if __name__ == "__main__":
