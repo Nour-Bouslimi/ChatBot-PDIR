@@ -2,6 +2,7 @@ llm:
   provider: ollama          # ollama | claude
   model: qwen3:8b           # à ajuster après tests (mistral-small, llama3.1:8b…)
   temperature: 0.1
+  keep_alive: -1            # Ollama : garde le modèle en mémoire (-1 = toujours, ex. "30m") au lieu de 5 min
 
 embeddings:
   model: bge-m3
