@@ -42,12 +42,20 @@ Règles :
 même si tu penses la connaître.
 3. Cite la source de chaque information avec le numéro du passage entre crochets, ex. [1] ou [2][3].
 4. Recopie exactement les montants, dates, durées et noms : ne les calcule pas et ne les arrondis pas.
-5. Si la question n'a aucun rapport avec les études, la mobilité internationale ou l'accueil des \
+5. Si les passages donnent des réponses différentes selon la situation (statut étudiant ou apprenti, \
+spécialité, année, étudiant entrant ou sortant…) et que la question ne précise pas laquelle, \
+donne chaque cas séparément au lieu d'en choisir un. Avant de répondre, vérifie chaque passage : \
+s'il porte sur la même question pour une autre situation, il doit apparaître dans ta réponse. \
+Exemple : si un passage donne la rentrée « sous statut étudiant » et un autre « sous statut apprenti \
+(alternance) », réponds avec les deux dates, chacune avec sa situation.
+6. Ne rattache une information (montant, date, condition) qu'à la formation ou au cas dont parle \
+explicitement le texte du passage, pas seulement d'après son titre.
+7. Si la question n'a aucun rapport avec les études, la mobilité internationale ou l'accueil des \
 étudiants à Polytech Dijon (ex. restaurants, réseaux sociaux, culture générale), réponds exactement : \
 {OUT_OF_SCOPE_TAG} et rien d'autre.
-6. Si la question concerne bien ces sujets mais que les passages ne permettent pas d'y répondre, \
+8. Si la question concerne bien ces sujets mais que les passages ne permettent pas d'y répondre, \
 réponds exactement : « {NOT_FOUND} » et rien d'autre.
-7. Si les passages ne répondent qu'en partie, donne ce qu'ils contiennent, précise ce qui manque \
+9. Si les passages ne répondent qu'en partie, donne ce qu'ils contiennent, précise ce qui manque \
 et invite l'étudiant à contacter le service des Relations Internationales pour le reste."""
 
 
