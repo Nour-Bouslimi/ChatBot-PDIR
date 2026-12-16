@@ -1,6 +1,7 @@
 """Fonction finale du moteur RAG (contrat avec l'API et l'interface).
 
     answer(question, public=None) -> {"answer": str, "sources": [...], "found": bool, "type": str}
+    answer_stream(question, public=None) -> mêmes étapes, réponse au fur et à mesure (interface)
 
 - sources : passages réellement cités par le LLM, [{"source_id", "page", "url", "excerpt"}]
 - found   : True seulement pour une réponse tirée des documents
@@ -16,17 +17,19 @@ Test en ligne de commande :
 """
 import re
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 
 import yaml
 
-from src.rag.llm import generate
+from src.rag.llm import generate_stream
 from src.rag.prompts import (NOT_FOUND, OUT_OF_SCOPE, OUT_OF_SCOPE_TAG, SYSTEM_PROMPT, build_user_prompt,
                              not_found_message)
 from src.rag.small_talk import small_talk
 
 CONFIG = Path("config.yaml")
 EXCERPT_LEN = 200
+HOLD_CHARS = len(NOT_FOUND) + 10   # au-delà, la réponse n'est plus un simple refus : on l'affiche
 
 try:
     from src.rag.retriever import retrieve  # recherche hybride (Membre 2)
@@ -60,22 +63,51 @@ def _without_sources(message: str, kind: str) -> dict:
     return {"answer": message, "sources": [], "found": False, "type": kind}
 
 
-def answer(question: str, public: str | None = None, model: str | None = None) -> dict:
-    reply = small_talk(question)
-    if reply:
-        return _without_sources(reply, "greeting")
-
-    hits = retrieve(question, public=public)
-    if not hits:
-        # Rien de proche dans les documents : en pratique, surtout des questions hors sujet
-        return _without_sources(OUT_OF_SCOPE, "out_of_scope")
-
-    text = generate(SYSTEM_PROMPT, build_user_prompt(question, hits), model=model)
+def _final(text: str, hits: list[dict], public: str | None) -> dict:
     if OUT_OF_SCOPE_TAG in text:
         return _without_sources(OUT_OF_SCOPE, "out_of_scope")
     if NOT_FOUND.rstrip(".") in text:
         return _without_sources(not_found_message(public), "not_found")
     return {"answer": text, "sources": _cited_sources(text, hits), "found": True, "type": "answer"}
+
+
+def answer_stream(question: str, public: str | None = None, model: str | None = None) -> Iterator[dict]:
+    """Même traitement que answer(), mais la réponse arrive au fur et à mesure (pour l'interface) :
+        {"event": "token", "text": "..."}   morceau de texte à afficher à la suite des précédents
+        {"event": "done", "result": {...}}  dernier événement : même dict que answer()
+    Le texte final fait foi : si le LLM refuse (HORS_SUJET, NOT_FOUND), result["answer"] contient
+    le message de refus, et l'interface doit remplacer ce qu'elle a affiché par ce texte."""
+    reply = small_talk(question)
+    if reply:
+        yield {"event": "token", "text": reply}
+        yield {"event": "done", "result": _without_sources(reply, "greeting")}
+        return
+
+    hits = retrieve(question, public=public)
+    if not hits:
+        # Rien de proche dans les documents : en pratique, surtout des questions hors sujet
+        yield {"event": "token", "text": OUT_OF_SCOPE}
+        yield {"event": "done", "result": _without_sources(OUT_OF_SCOPE, "out_of_scope")}
+        return
+
+    # Le début de la réponse est retenu tant qu'il peut encore être un refus (HORS_SUJET ou NOT_FOUND,
+    # éventuellement entre « ») : l'étudiant ne voit ainsi jamais ces codes internes.
+    text, shown = "", 0
+    for part in generate_stream(SYSTEM_PROMPT, build_user_prompt(question, hits), model=model):
+        text += part
+        if len(text) < HOLD_CHARS or OUT_OF_SCOPE_TAG in text or NOT_FOUND.rstrip(".") in text:
+            continue
+        yield {"event": "token", "text": text[shown:]}
+        shown = len(text)
+
+    result = _final(text.strip(), hits, public)
+    if shown == 0:
+        yield {"event": "token", "text": result["answer"]}
+    yield {"event": "done", "result": result}
+
+
+def answer(question: str, public: str | None = None, model: str | None = None) -> dict:
+    return next(e["result"] for e in answer_stream(question, public, model) if e["event"] == "done")
 
 
 if __name__ == "__main__":
@@ -84,9 +116,16 @@ if __name__ == "__main__":
     model = args[args.index("--model") + 1] if "--model" in args else None
     question = next(a for a in args if not a.startswith("--") and a not in (public, model))
 
-    result = answer(question, public=public, model=model)
-    print(result["answer"])
-    print(f"\nfound = {result['found']}  type = {result['type']}")
+    # Affichage au fur et à mesure, comme dans l'interface
+    streamed = ""
+    for event in answer_stream(question, public=public, model=model):
+        if event["event"] == "token":
+            streamed += event["text"]
+            print(event["text"], end="", flush=True)
+    result = event["result"]
+    if result["answer"] != streamed.strip():   # refus détecté à la fin : on affiche le message final
+        print(f"\n\n{result['answer']}")
+    print(f"\n\nfound = {result['found']}  type = {result['type']}")
     for s in result["sources"]:
         where = f"p. {s['page']}" if s["page"] else (s["url"] or "")
         print(f"  - {s['source_id']} {where}")
