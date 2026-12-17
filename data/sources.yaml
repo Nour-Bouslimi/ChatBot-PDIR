@@ -21,6 +21,13 @@ sources:
     theme: semestre        # couvre aussi stage, bourses, formalités, contacts
     date: 2026-10-01
     image_pages: [16, 17, 18, 19]   # tableaux Erasmus+ en image → extract_tables.py
+    # Ajouts aux grands tableaux réécrits par chunker.py : les mots des étudiants, pour que la recherche les trouve
+    table_notes:
+      17: "Combien d'argent pour un semestre ou une année d'études à l'étranger ? Montant de la bourse (forfait) selon la durée."
+      19: "Combien d'argent pour un stage à l'étranger ? Montant de la bourse (forfait) selon la durée."
+    group_examples:                 # pays hors Erasmus+ : le tableau ne les nomme pas
+      Autre pays: "Canada, États-Unis, Mexique, Brésil, Japon, Corée du Sud, Chine, Maroc, Tunisie, Algérie, Sénégal"
+      Autres pays: "Canada, États-Unis, Mexique, Brésil, Japon, Corée du Sud, Chine, Maroc, Tunisie, Algérie, Sénégal"
 
   - id: presentation-uqac
     title: "Présentation de l'UQAC (Université du Québec à Chicoutimi) – Mobilités 2026-2027"

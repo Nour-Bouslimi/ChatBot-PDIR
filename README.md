@@ -49,7 +49,7 @@ $py = ".\.venv\Scripts\python.exe"
 & $py -m src.ingestion.load_calendar_xlsx         # calendrier annuel Polytech (Excel en ligne) → polytech_calendrier.jsonl
 & $py -m src.ingestion.scrape_web                 # 77 sources en ligne → data/processed/<id>.json (~3 min)
 & $py -m src.ingestion.extract_tables --verified  # tableaux vérifiés (review/*.md) → <id>_tables.json
-& $py -m src.ingestion.chunker                    # tout → data/processed/chunks.jsonl (1 615 chunks attendus)
+& $py -m src.ingestion.chunker                    # tout → data/processed/chunks.jsonl (1 624 chunks attendus)
 ```
 
 | Script | Rôle |
@@ -74,7 +74,7 @@ Il faut le reconstruire **à chaque modification des chunks** (nouvelle source, 
 
 ```powershell
 ollama pull bge-m3                                # une seule fois
-& $py -m src.indexing.build_index                 # ~16 min (1 615 chunks, GPU) → vectorstore/
+& $py -m src.indexing.build_index                 # ~16 min (1 624 chunks, GPU) → vectorstore/
 & $py -m eval.test_retrieval                      # évaluation sur la FAQ du PDIR
 ```
 

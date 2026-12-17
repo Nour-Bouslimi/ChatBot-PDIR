@@ -23,7 +23,7 @@ Le rapport et la présentation sont partagés : chacun rédige la partie de son 
 
 ```python
 def answer(question: str, public: str | None = None) -> dict:
-    # {"answer": str, "sources": [{"source_id", "page", "url", "excerpt"}], "found": bool}
+    # {"answer": str, "sources": [{"number", "source_id", "title", "page", "url", "excerpt"}], "found": bool}
 ```
 
 Tant que le vrai module n'est pas prêt, chacun travaille avec une **version factice** :

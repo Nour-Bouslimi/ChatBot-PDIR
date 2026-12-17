@@ -1,0 +1,234 @@
+/* Charte relevée sur https://polytech.ube.fr : bleu, blanc, Arial */
+:root {
+  --bleu: #009cdd;          /* couleur principale du site : aplats, bordures, icônes */
+  --bleu-fonce: #00719f;    /* même teinte, assez foncée pour du texte sur blanc (contraste 5,4) */
+  --bleu-clair: #dbe4ff;    /* fond des éléments actifs */
+  --fond: #f4f9fd;
+  --blanc: #ffffff;
+  --texte: #1a1a1a;
+  --texte-doux: #4a5560;
+  --bordure: #c9dde9;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--texte);
+  font: 16px/1.5 Arial, Helvetica, sans-serif;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* ------------------------------------------------------------- en-tête */
+.entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+  padding: 12px 24px;
+  background: var(--blanc);
+  border-bottom: 4px solid var(--bleu);
+}
+.logo { width: auto; height: 48px; }
+.titre-app { margin: 0; color: var(--bleu-fonce); font-weight: bold; }
+
+/* ------------------------------------------------------------- écrans */
+.ecran {
+  flex: 1;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 24px;
+}
+#accueil {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+h1 { margin: 0; font-size: 1.75rem; line-height: 1.25; text-wrap: balance; }
+.intro { margin: 8px 0 24px; color: var(--texte-doux); }
+
+/* ------------------------------------------------------------- choix de la situation */
+.choix {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 16px;
+}
+.carte {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  gap: 4px 16px;
+  padding: 24px;
+  background: var(--blanc);
+  color: inherit;
+  border: 2px solid var(--bordure);
+  border-radius: 12px;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .15s, background-color .15s;
+}
+.carte:hover { border-color: var(--bleu); background: #f0f8fd; }
+.carte:active { background: var(--bleu-clair); }
+.icone { grid-row: span 2; font-size: 2rem; line-height: 1.2; }
+.carte-titre { color: var(--bleu-fonce); font-size: 1.125rem; font-weight: bold; }
+.carte-detail { color: var(--texte-doux); }
+
+/* ------------------------------------------------------------- conversation */
+.situation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.situation h1 { font-size: 1rem; }
+.lien {
+  padding: 8px;
+  background: none;
+  color: var(--bleu-fonce);
+  border: 0;
+  border-radius: 6px;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+#conversation { display: flex; flex-direction: column; padding-bottom: 0; }
+
+.messages {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 0 24px;
+}
+.message {
+  max-width: 88%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.etudiant {
+  align-self: flex-end;
+  background: var(--bleu-fonce);
+  color: var(--blanc);
+  border-bottom-right-radius: 2px;
+  white-space: pre-wrap;
+}
+.bot {
+  align-self: flex-start;
+  background: var(--blanc);
+  border: 1px solid var(--bordure);
+  border-bottom-left-radius: 2px;
+}
+.message > * { margin: 0 0 12px; }
+.message > :last-child { margin-bottom: 0; }
+.message ul, .message ol { padding-left: 24px; }
+.message li { margin: 4px 0; }
+.message li > ul, .message li > ol { margin: 4px 0; }
+.message a { color: var(--bleu-fonce); }
+.tableau { overflow-x: auto; }
+.tableau table { border-collapse: collapse; overflow-wrap: normal; }
+.tableau th, .tableau td { padding: 6px 10px; border: 1px solid var(--bordure); text-align: left; }
+.tableau th { background: var(--fond); }
+
+.citation {
+  padding: 0 1px;
+  background: none;
+  color: var(--bleu-fonce);
+  border: 0;
+  border-radius: 3px;
+  font: inherit;
+  cursor: pointer;
+}
+.citation:hover { text-decoration: underline; }
+.sources { padding-top: 10px; border-top: 1px solid var(--bordure); font-size: .875rem; }
+.sources h2 { margin: 0 0 4px; color: var(--texte-doux); font-size: inherit; }
+.message .sources ul { margin: 0; padding: 0; list-style: none; }
+.sources li { display: flex; gap: 6px; padding: 2px 4px; border-radius: 4px; }
+.sources li:focus { background: var(--bleu-clair); outline: none; }   /* source montrée après un clic sur [n] */
+.numero { flex: none; color: var(--texte-doux); }
+
+.attente { border-left: 4px solid var(--bleu); animation: attente 1.6s ease-in-out infinite alternate; }
+.attente > p { margin-bottom: 4px; }
+.attente span { color: var(--texte-doux); font-variant-numeric: tabular-nums; }
+@keyframes attente { to { border-left-color: var(--bleu-clair); } }
+.detail { color: var(--texte-doux); font-size: .875rem; }
+.erreur { color: #a31515; }
+
+.saisie {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 8px;
+  padding: 12px 0;
+  background: var(--fond);
+  border-top: 1px solid var(--bordure);
+}
+.saisie textarea {
+  width: 100%;
+  min-height: 48px;
+  max-height: 144px;
+  padding: 10px 14px;
+  background: var(--blanc);
+  color: inherit;
+  border: 2px solid #6f8b9b;
+  border-radius: 10px;
+  font: inherit;
+  resize: none;
+}
+.saisie textarea:focus { border-color: var(--bleu-fonce); outline: 1px solid var(--bleu-fonce); outline-offset: 0; }
+.bouton {
+  min-width: 104px;
+  height: 48px;
+  padding: 0 16px;
+  background: var(--bleu-fonce);
+  color: var(--blanc);
+  border: 0;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+.bouton:hover { background: #005a7f; }
+.aide { grid-column: 1 / -1; margin: 0; color: var(--texte-doux); font-size: .8125rem; }
+
+/* Lu par les lecteurs d'écran, caché à l'écran */
+.invisible {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:focus-visible { outline: 3px solid var(--bleu-fonce); outline-offset: 2px; }
+h1:focus { outline: none; }   /* reçoit le focus au changement d'écran (lecteurs d'écran), sans être cliquable */
+
+@media (max-width: 480px) {
+  .entete { padding: 10px 16px; }
+  .logo { height: 40px; }
+  .ecran { padding: 16px; }
+  .message { max-width: 95%; }
+  .bouton { min-width: 0; }
+  .carte { padding: 16px; }
+  h1 { font-size: 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .carte { transition: none; }
+  .attente { animation: none; }
+}

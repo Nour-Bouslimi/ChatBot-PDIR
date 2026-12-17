@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assistant Relations Internationales – Polytech Dijon</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 4h24v18H14l-7 7v-7H4z' fill='%23009cdd'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="markdown.js" defer></script>
+  <script src="chat.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <header class="entete">
+      <img class="logo" src="logo.png" alt="Université Bourgogne Europe – Polytech Dijon" width="768" height="209">
+      <p class="titre-app">Assistant Relations Internationales</p>
+    </header>
+
+    <!-- Écran 1 : choix de la situation, affiché à chaque ouverture -->
+    <main id="accueil" class="ecran">
+      <h1>Bonjour ! Quelle est votre situation ?</h1>
+      <p class="intro">Votre choix me permet de chercher dans les bons documents.</p>
+
+      <div class="choix">
+        <button type="button" class="carte" data-public="entrant">
+          <span class="icone" aria-hidden="true">🎓</span>
+          <span class="carte-titre">Je viens étudier à Polytech Dijon</span>
+          <span class="carte-detail">Admission, visa, logement, arrivée à Dijon</span>
+        </button>
+        <button type="button" class="carte" data-public="sortant">
+          <span class="icone" aria-hidden="true">🌍</span>
+          <span class="carte-titre">Je pars à l'étranger</span>
+          <span class="carte-detail">Stage ou semestre, bourses, partenaires, assurance</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- Écran 2 : conversation -->
+    <main id="conversation" class="ecran" hidden>
+      <div class="situation">
+        <h1 id="situation-choisie" tabindex="-1"></h1>
+        <button type="button" id="changer" class="lien">Changer</button>
+      </div>
+
+      <div id="messages" class="messages"></div>
+      <!-- Lu par les lecteurs d'écran : début et fin de réponse, plutôt que chaque mot -->
+      <p id="annonce" class="invisible" role="status"></p>
+
+      <form id="saisie" class="saisie">
+        <label for="question" class="invisible">Votre question</label>
+        <textarea id="question" rows="1" maxlength="1000" placeholder="Écrivez votre question…" autocomplete="off"></textarea>
+        <button id="envoyer" class="bouton">Envoyer</button>
+        <p class="aide">Posez des questions complètes : je ne me souviens pas des messages précédents.
+          Je peux me tromper, vérifiez les informations importantes.</p>
+      </form>
+    </main>
+  </div>
+</body>
+</html>
