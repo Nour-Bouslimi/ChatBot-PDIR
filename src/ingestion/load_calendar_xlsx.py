@@ -6,7 +6,8 @@ utiles, avec une ligne par formation et par année :
   - « CAL suspensions de cours » : vacances, ou départ en stage à la place des vacances
 
 Produit data/processed/polytech_calendrier.jsonl : un chunk par formation et par année, rédigé
-en phrases (« Rentrée le mardi 1er septembre 2026… ») pour que la recherche et le LLM le comprennent.
+en phrases (« Rentrée le mardi 1er septembre 2026… ») pour que la recherche et le LLM le comprennent,
+plus un résumé des rentrées par année (1A à 5A), avec les étudiants et les apprentis côte à côte.
 
 Usage :
     python -m src.ingestion.load_calendar_xlsx            # télécharge (cache data/raw/web/) puis convertit
@@ -130,6 +131,30 @@ def build_text(formation: str, year: str, cours: list, susp: list) -> str:
     return "\n".join(lines)
 
 
+def rentree_texts(rows: list[tuple]) -> dict[str, str]:
+    """Résumé des rentrées par année : {"4A": "Rentrée 2026-2027… 4A… étudiant : … apprenti : …"}.
+    « Quand est la rentrée de 4A ? » trouve ainsi toutes les dates dans un seul passage."""
+    years: dict[str, dict] = {}
+    for cours in rows:
+        formation = formation_label(cours[0])
+        if formation.startswith("Master") or is_closed(cours) or not cours[3]:
+            continue
+        prepa = formation.startswith("Cycle préparatoire")
+        year = f"{int(cours[1]) + (0 if prepa else 2)}A"
+        statut = "apprenti (alternance)" if "alternance" in str(cours[14] or "").lower() else "étudiant"
+        entry = years.setdefault(year, {"label": year_label(formation, cours[1]), "dates": {}})
+        entry["dates"].setdefault((statut, fmt_date(cours[3])), []).append(formation.removeprefix("Spécialité "))
+
+    texts = {}
+    for year, entry in sorted(years.items()):
+        lines = [f"Rentrée 2026-2027 à Polytech Dijon — {year} : {entry['label']}. "
+                 "Date de rentrée (premier jour de présence) selon le statut :"]
+        lines += [f"- {year} sous statut {statut} : {day} ({' ; '.join(names)})."
+                  for (statut, day), names in entry["dates"].items()]
+        texts[year] = "\n".join(lines)
+    return texts
+
+
 def main(args: list[str]) -> None:
     sources = yaml.safe_load(SOURCES.read_text(encoding="utf-8"))["sources"]
     src = next(s for s in sources if s["id"] == SOURCE_ID)
@@ -166,6 +191,10 @@ def main(args: list[str]) -> None:
             "section": formation if is_closed(cours) else
                        f"{formation} — année {cours[1]}" + (" (alternance)" if alternance else ""),
         })
+
+    for year, text in rentree_texts([r for r in cours_rows if r[0]]).items():
+        chunks.append({**chunks[0], "id": f"{SOURCE_ID}_rentree_{year}", "text": f"{src['title']}\n{text}",
+                       "section": f"Rentrée {year}"})
 
     out = OUT_DIR / src["outputs"][0]
     out.write_text("".join(json.dumps(c, ensure_ascii=False) + "\n" for c in chunks), encoding="utf-8")

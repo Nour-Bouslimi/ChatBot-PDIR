@@ -13,6 +13,8 @@ Toutes ont la même sortie que search_vector (src/indexing/vector_store.py).
       score = w / (60 + rang_vecteur) + (1 - w) / (60 + rang_bm25)
   avec w = retrieval.hybrid_weight de config.yaml (0,5 = poids égal). Un chunk absent d'une des
   deux listes ne reçoit que la part de l'autre : ceux trouvés par les deux passent devant.
+  Les KEEP_VECTOR premiers résultats vectoriels sont toujours gardés : les grands tableaux (bourses)
+  sont mal classés par BM25, et la fusion les faisait sortir des k résultats.
 - filters : ex. {"public": "sortant", "theme": "bourses", "pays": "ALLEMAGNE"}
   Pour "public", les chunks marqués "tous" sont toujours inclus (comme search_vector).
 - retrieve : recherche hybride + seuil de pertinence (MIN_VECTOR_SCORE) ; [] = rien de pertinent.
@@ -39,6 +41,7 @@ CONFIG = Path("config.yaml")
 CHUNKS = Path("data/processed/chunks.jsonl")
 RRF_K = 60          # constante usuelle du RRF : atténue l'écart entre le 1er rang et les suivants
 CANDIDATES = 20     # résultats demandés à chaque recherche avant la fusion
+KEEP_VECTOR = 3     # premiers résultats vectoriels toujours présents dans les k résultats
 # Seuil de pertinence sur le MEILLEUR score vectoriel (cosinus) : en dessous, aucun passage
 # n'est assez proche de la question → retrieve() renvoie [] (le pipeline répond found=False).
 # Choisi sur les données : 61 questions de la FAQ ≥ 0,530 ; 22 questions hors sujet sur 24
@@ -127,7 +130,14 @@ def search_hybrid(query: str, k: int = 10, filters: dict | None = None,
     if min_score is not None and (not vector_hits or vector_hits[0]["score"] < min_score):
         return []
     bm25_hits = search_bm25(query, k=CANDIDATES, filters=filters)
-    return rrf_fuse([vector_hits, bm25_hits], [w, 1 - w], k)
+    fused = rrf_fuse([vector_hits, bm25_hits], [w, 1 - w], 2 * CANDIDATES)
+    if k <= KEEP_VECTOR:
+        return fused[:k]
+    # Les passages à garder prennent la place des moins bien classés parmi les autres
+    keep = {h["chunk"]["id"] for h in vector_hits[:KEEP_VECTOR]}
+    others = [h["chunk"]["id"] for h in fused if h["chunk"]["id"] not in keep]
+    selected = keep | set(others[:k - len(keep)])
+    return [h for h in fused if h["chunk"]["id"] in selected]
 
 
 def retrieve(question: str, k: int = 5, public: str | None = None) -> list[dict]:
