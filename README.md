@@ -43,7 +43,7 @@ Ingestion → Chunking → Indexation → Recherche hybride → Génération →
 ## Installation
 
 ```bash
-git clone <url-du-depot>
+git clone https://github.com/Nour-Bouslimi/ChatBot-PDIR
 cd ChatBot
 python -m venv .venv
 source .venv/bin/activate        # Windows : .venv\Scripts\activate
