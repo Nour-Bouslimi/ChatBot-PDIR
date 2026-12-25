@@ -107,7 +107,6 @@ ChatBot/
 ├── vectorstore/        # Base vectorielle ChromaDB
 ├── config.yaml         # Configuration du système
 ├── requirements.txt
-├── CONTRIBUTING.md
 └── README.md
 ```
 
