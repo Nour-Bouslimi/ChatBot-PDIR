@@ -1,119 +1,126 @@
-# ChatBot-PDIR
+# Assistant des Relations Internationales — Polytech Dijon
 
-Chatbot du service des Relations Internationales de Polytech Dijon (Université Bourgogne Europe).
-Il répond aux questions des étudiants **entrants** (admission, Campus France, visa, logement, bourses)
-et **sortants** (stages et semestres à l'étranger, Erasmus+, bourses Région BFC, assurance)
-à partir des documents officiels uniquement (RAG), en citant ses sources.
+Chatbot conversationnel local (RAG) répondant aux questions des étudiants **entrants** (candidats internationaux) et **sortants** (stage ou semestre à l'étranger) du service des Relations Internationales (PDIR) de Polytech Dijon.
 
-## Stack
+Le système s'appuie exclusivement sur les documents officiels du service (admission, visa, logement, bourses, universités partenaires...) et cite systématiquement ses sources, plutôt que de s'appuyer sur les connaissances générales d'un modèle de langage.
 
-Python 3.11 · Ollama (LLM local + embeddings `bge-m3`) · ChromaDB + BM25 · FastAPI · Streamlit
+## Fonctionnalités
 
-## Démarrage
+- **Réponses sourcées** : chaque réponse cite le document d'origine (citations cliquables).
+- **Filtrage par public** : l'étudiant indique d'abord sa situation (entrant / sortant), ce qui restreint la recherche aux documents pertinents.
+- **Multilingue** : le chatbot répond en anglais si la question est posée en anglais, en français sinon.
+- **Refus maîtrisé** : une question hors périmètre déclenche un message explicatif plutôt qu'une réponse inventée.
+- **100 % local** : aucun service cloud ni API payante — modèles exécutés via Ollama.
+- **Streaming** : la réponse est affichée progressivement, token par token.
 
-```powershell
-git clone https://github.com/Nour-Bouslimi/ChatBot-PDIR.git
-cd ChatBot-PDIR
+## Architecture
+
+```
+Ingestion → Chunking → Indexation → Recherche hybride → Génération → Interface
+```
+
+1. **Ingestion** : collecte des documents sources (PDF, pages web, fichiers Excel).
+2. **Chunking** : découpage en passages de 800 caractères (chevauchement de 150).
+3. **Indexation** : vectorisation des passages (embeddings) et stockage dans ChromaDB.
+4. **Recherche hybride** : fusion RRF entre recherche vectorielle et recherche par mots-clés (BM25).
+5. **Génération** : construction de la réponse par le LLM à partir des passages retrouvés.
+6. **Interface** : affichage de la réponse à l'étudiant, avec citations et streaming.
+
+## Stack technique
+
+| Composant | Choix retenu |
+|---|---|
+| Langage | Python 3.11 |
+| Exécution des modèles | Ollama (inférence locale) |
+| Modèle de génération (LLM) | qwen3:8b |
+| Modèle d'embeddings | bge-m3 (multilingue) |
+| Lecture des tableaux en image | qwen2.5vl:7b |
+| Base vectorielle | ChromaDB |
+| Recherche par mots-clés | BM25 |
+| API | FastAPI |
+| Interface utilisateur | HTML / CSS / JavaScript (sans framework) |
+
+## Installation
+
+```bash
+git clone <url-du-depot>
+cd ChatBot
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+source .venv/bin/activate        # Windows : .venv\Scripts\activate
+pip install -r requirements.txt
 ```
 
-Installer [Ollama](https://ollama.com) (ou `winget install --id Ollama.Ollama -e --source winget --accept-source-agreements --accept-package-agreements`), puis :
+Installer [Ollama](https://ollama.com) puis récupérer les modèles nécessaires :
 
-```powershell
-ollama pull bge-m3          # embeddings
-ollama pull qwen3:8b        # LLM de réponse
-ollama pull qwen2.5vl:7b    # vision : uniquement pour retranscrire les tableaux en image
+```bash
+ollama pull qwen3:8b
+ollama pull bge-m3
+ollama pull qwen2.5vl:7b
 ```
 
-## Régénérer les données
+## Configuration
 
-Les documents sources et les fichiers générés ne sont **pas dans git** (confidentialité, RGPD, taille).
+Les paramètres du système (modèles, seuils, chemins) se règlent dans `config.yaml`.
 
-### 1. Récupérer les fichiers partagés (OneDrive de l'équipe)
+## Utilisation
 
-| Fichier | À placer dans |
-|---|---|
-| `Partenaires stages XS.xlsx` (données personnelles, ne jamais commiter) | `data/raw/private/` |
-| `Forum International Version Finale.pdf`, `Présentation UQAC.pdf`, `Reglement des études cycle ingenieur 2026 Polytech Dijon.pdf`, `Informations Polytech Green 26-27 - XS.pdf` | `data/raw/pdf/` |
-| `forum-international-2026_p16.md` … `_p19.md`, `polytech-green-2026_p6.md` … `_p10.md`, `polytech-inscriptions_img1.md` … `_img3.md` (tableaux vérifiés) | `data/processed/review/` |
-
-⚠ Ne pas mettre `FAQ-ChatBot.pdf` dans `data/raw/pdf/` : c'est le jeu d'évaluation (`eval/questions.yaml`), pas une source.
-
-### 2. Lancer le pipeline, dans cet ordre
-
-```powershell
-$py = ".\.venv\Scripts\python.exe"
-& $py -m src.ingestion.load_pdf                   # PDF locaux → data/processed/<nom>.json
-& $py -m src.ingestion.load_stages_xlsx           # Excel anonymisé → data/processed/stages_*.jsonl
-& $py -m src.ingestion.load_calendar_xlsx         # calendrier annuel Polytech (Excel en ligne) → polytech_calendrier.jsonl
-& $py -m src.ingestion.scrape_web                 # 77 sources en ligne → data/processed/<id>.json (~3 min)
-& $py -m src.ingestion.extract_tables --verified  # tableaux vérifiés (review/*.md) → <id>_tables.json
-& $py -m src.ingestion.chunker                    # tout → data/processed/chunks.jsonl (1 624 chunks attendus)
+```bash
+uvicorn src.api.main:app --reload
 ```
 
-| Script | Rôle |
-|---|---|
-| `load_pdf` | Texte page par page ; signale les pages sans texte (images) |
-| `load_stages_xlsx` | Supprime nom, prénom et mails ; corrige les anomalies ; 1 chunk par convention + 1 synthèse par pays |
-| `load_calendar_xlsx` | Télécharge le calendrier 2026-2027 de Polytech Dijon ; 1 chunk rédigé par formation et par année (rentrée, semestres, vacances, départ en stage) |
-| `scrape_web` | Texte principal des pages (sans menus) et PDF en ligne ; cache dans `data/raw/` ; `--force` pour retélécharger |
-| `extract_tables` | Tableaux en image (`image_pages` dans `sources.yaml`) lus par un modèle de vision, **puis corrigés et vérifiés par l'équipe** avant indexation. Sans `--verified`, retranscrit les pages manquantes (voir [`eval/extraction_tableaux.md`](eval/extraction_tableaux.md)) |
-| `chunker` | Nettoie (en-têtes répétés), découpe (800 car., chevauchement 150), ajoute les métadonnées et retire les doublons |
+Ouvrir ensuite l'interface sur [http://127.0.0.1:8000](http://127.0.0.1:8000).
 
-### Ajouter une source
+## Captures d'écran
 
-1. Ajouter une entrée dans `data/sources.yaml` (`id`, `type`, `url` ou `file`, `public`, `theme`, `date`).
-2. Relancer `scrape_web <id>` (source en ligne) ou `load_pdf` (PDF local), puis `chunker`.
-3. Reconstruire l'index (section suivante).
+**Page d'accueil**
 
-## Construire l'index et évaluer la recherche
+![Page d'accueil](screenshots/01-accueil.png)
 
-L'index vectoriel (`vectorstore/`) n'est **pas dans git** : chacun le construit à partir de `data/processed/chunks.jsonl`.
-Il faut le reconstruire **à chaque modification des chunks** (nouvelle source, nouveau découpage).
+**Choix de la situation de l'étudiant**
 
-```powershell
-ollama pull bge-m3                                # une seule fois
-& $py -m src.indexing.build_index                 # ~16 min (1 624 chunks, GPU) → vectorstore/
-& $py -m eval.test_retrieval                      # évaluation sur la FAQ du PDIR
-```
+![Choix de la situation](screenshots/02-choix-situation.png)
 
-| Commande | Rôle |
-|---|---|
-| `build_index` | Calcule l'embedding de chaque chunk avec `bge-m3` (Ollama) et le stocke dans ChromaDB avec ses métadonnées (public, thème, page, url, pays…). Reconstruit l'index entier à chaque lancement |
-| `vector_store` | Fournit `search_vector(query, k, filters)` → `[{"chunk", "score"}]` (score = similarité cosinus). Le filtre `public` inclut toujours les chunks « tous ». Test rapide : `& $py -m src.indexing.vector_store "ma question" --public entrant` |
-| `eval.test_retrieval` | Vérifie que la recherche retrouve la source attendue pour les questions de `eval/questions.yaml` (hit@1, hit@5, MRR + scores hors périmètre). Options : `--k 10`, `--tag <nom>` (nomme l'essai, résultats dans `eval/results/`) |
+**Parcours étudiant sortant (stage / semestre à l'étranger)**
 
-Résultats actuels (recherche vectorielle seule, 26 questions) : hit@1 65 %, hit@5 96 %, MRR 0,77 — détails et analyse dans [`eval/indexation.md`](eval/indexation.md).
+![Parcours sortant](screenshots/03-flux-sortant.png)
 
-## Poser une question et lancer l'API
+**Parcours étudiant entrant (arrivée à Polytech Dijon)**
 
-Prérequis : l'index est construit (section précédente) et Ollama tourne.
+![Parcours entrant](screenshots/04-flux-entrant.png)
 
-```powershell
-& $py -m src.rag.pipeline "Quelle est la durée minimale du stage de 4e année ?" --public sortant
-& $py -m src.rag.pipeline "Bonjour" --model llama3.2:3b   # --model : autre modèle que config.yaml
-& $py -m uvicorn src.api.main:app --reload                # API → tester sur http://127.0.0.1:8000/docs
-```
+**Réponse en anglais**
 
-| Élément | Rôle |
-|---|---|
-| `answer(question, public)` (`src/rag/pipeline.py`) | Recherche + génération. Renvoie `{"answer", "sources", "found", "type"}` ; `public` : `entrant`, `sortant` ou vide (tous) |
-| `type` | `answer` (réponse tirée des documents, sources citées) · `greeting` (bonjour, merci, « qui es-tu ? », réponse immédiate sans LLM) · `out_of_scope` (hors sujet) · `not_found` (dans le périmètre mais absent des documents, avec le contact RI) |
-| `POST /ask` | Reçoit `{"question", "public"}`, appelle `answer()` et renvoie sa réponse. C'est ce qu'appelle l'interface |
-| `GET /health` | Vérifie qu'Ollama répond, que les modèles (LLM + `bge-m3`) sont installés et que l'index existe (`503` sinon) |
-| `eval.compare_models` | Compare plusieurs LLM sur les mêmes questions (qualité, temps). Options : `--models a,b`, `--tag <nom>` |
+![Réponse en anglais](screenshots/05-reponse-anglais.png)
 
-Sans carte graphique, une réponse prend 1 à 3 min avec `llama3.2:3b` et 1 à 9 min avec `qwen3:8b` (modèle de `config.yaml`) : l'interface doit afficher un indicateur de chargement.
-
-## Organisation
-
-Répartition des rôles, contrats entre modules et règles Git : voir [CONTRIBUTING.md](CONTRIBUTING.md).
+## Structure du projet
 
 ```
-data/        sources.yaml (83 sources), documents bruts (raw/) et extraits (processed/)
-src/         ingestion/ · indexing/ · rag/ · api/ · ui/
-eval/        questions.yaml (61 questions de la FAQ PDIR + hors périmètre), test_retrieval.py, bilans
-vectorstore/ index ChromaDB (généré par build_index, hors git)
-config.yaml  paramètres (modèle, chunking, recherche)
+ChatBot/
+├── data/              # Documents sources et données traitées
+├── eval/              # Jeux de questions et résultats d'évaluation
+├── src/
+│   ├── api/           # API FastAPI
+│   ├── indexing/       # Indexation et recherche hybride
+│   ├── ingestion/      # Collecte et préparation des documents
+│   ├── rag/            # Génération des réponses
+│   └── ui/             # Interface web
+├── vectorstore/        # Base vectorielle ChromaDB
+├── config.yaml         # Configuration du système
+├── requirements.txt
+├── CONTRIBUTING.md
+└── README.md
 ```
+
+## Évaluation
+
+Le système est évalué sur un jeu de 61 questions réelles (`eval/questions.yaml`) et 24 questions volontairement hors périmètre (`eval/hors_perimetre.yaml`), pour mesurer à la fois la qualité de la recherche documentaire et la capacité du système à refuser une question hors sujet. Voir le dossier `eval/` pour le détail des résultats.
+
+## Limites connues
+
+- Temps de réponse élevé (100 à 250 secondes), lié au matériel disponible.
+- Absence de mémoire conversationnelle : chaque question est traitée indépendamment.
+- Couverture documentaire encore incomplète sur certains points.
+
+## Équipe
+
+Projet réalisé par Nour [Nom de famille], Ahmad Itani et Meina El Khattat, dans le cadre du projet de 4e année à Polytech Dijon (tuteur : M. Sami Ferdjani).
