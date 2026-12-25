@@ -10,37 +10,38 @@
   <script src="chat.js" defer></script>
 </head>
 <body>
-  <div class="app">
-    <header class="entete">
-      <img class="logo" src="logo.png" alt="Université Bourgogne Europe – Polytech Dijon" width="768" height="209">
-      <p class="titre-app">Assistant Relations Internationales</p>
-    </header>
+  <!-- Page de démonstration : sur le site de Polytech, seul le bloc « chatbot » (bouton + fenêtre) sera ajouté -->
+  <header class="demo-entete">
+    <img class="logo" src="logo.png" alt="Université Bourgogne Europe – Polytech Dijon" width="768" height="209">
+  </header>
+  <main class="demo">
+    <p class="demo-etiquette">Page de démonstration</p>
+    <h1>Assistant des Relations Internationales</h1>
+    <p>Étudiants internationaux qui arrivent à Polytech Dijon, ou étudiants de Polytech qui partent à l'étranger :
+      posez vos questions à l'assistant, en bas à droite de la page.</p>
+  </main>
 
-    <!-- Écran 1 : choix de la situation, affiché à chaque ouverture -->
-    <main id="accueil" class="ecran">
-      <h1>Bonjour ! Quelle est votre situation ?</h1>
-      <p class="intro">Votre choix me permet de chercher dans les bons documents.</p>
+  <!-- Chatbot -->
+  <div class="chatbot">
+    <p id="invitation" class="invitation" hidden>
+      <button type="button" id="ouvrir-invitation" class="invitation-texte">Une question sur les études à l'étranger ou à Dijon&nbsp;?</button>
+      <button type="button" id="fermer-invitation" class="invitation-fermer" aria-label="Masquer ce message">×</button>
+    </p>
 
-      <div class="choix">
-        <button type="button" class="carte" data-public="entrant">
-          <span class="icone" aria-hidden="true">🎓</span>
-          <span class="carte-titre">Je viens étudier à Polytech Dijon</span>
-          <span class="carte-detail">Admission, visa, logement, arrivée à Dijon</span>
+    <section id="fenetre" class="fenetre" role="dialog" aria-labelledby="fenetre-titre" hidden>
+      <header class="fenetre-entete">
+        <span class="avatar" aria-hidden="true"><svg viewBox="0 0 32 32"><use href="#robot"/></svg></span>
+        <div class="fenetre-titres">
+          <h2 id="fenetre-titre">Assistant Polytech Dijon</h2>
+          <p id="situation" class="situation">Relations Internationales</p>
+        </div>
+        <button type="button" id="recommencer" class="icone-bouton" aria-label="Nouvelle conversation" title="Nouvelle conversation">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>
         </button>
-        <button type="button" class="carte" data-public="sortant">
-          <span class="icone" aria-hidden="true">🌍</span>
-          <span class="carte-titre">Je pars à l'étranger</span>
-          <span class="carte-detail">Stage ou semestre, bourses, partenaires, assurance</span>
+        <button type="button" id="fermer" class="icone-bouton" aria-label="Fermer le chat" title="Fermer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
-      </div>
-    </main>
-
-    <!-- Écran 2 : conversation -->
-    <main id="conversation" class="ecran" hidden>
-      <div class="situation">
-        <h1 id="situation-choisie" tabindex="-1"></h1>
-        <button type="button" id="changer" class="lien">Changer</button>
-      </div>
+      </header>
 
       <div id="messages" class="messages"></div>
       <!-- Lu par les lecteurs d'écran : début et fin de réponse, plutôt que chaque mot -->
@@ -48,12 +49,46 @@
 
       <form id="saisie" class="saisie">
         <label for="question" class="invisible">Votre question</label>
-        <textarea id="question" rows="1" maxlength="1000" placeholder="Écrivez votre question…" autocomplete="off"></textarea>
-        <button id="envoyer" class="bouton">Envoyer</button>
-        <p class="aide">Posez des questions complètes : je ne me souviens pas des messages précédents.
-          Je peux me tromper, vérifiez les informations importantes.</p>
+        <textarea id="question" rows="1" maxlength="1000" placeholder="Choisissez d'abord votre situation" autocomplete="off" disabled></textarea>
+        <button id="envoyer" class="envoyer" aria-label="Envoyer" disabled>
+          <svg class="icone-envoyer" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2-7z"/></svg>
+          <svg class="icone-arreter" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>
+        </button>
       </form>
-    </main>
+      <p class="aide">Chaque question est traitée séparément. Je peux me tromper : vérifiez les informations importantes.</p>
+
+      <!-- Confirmation avant d'effacer la discussion (bouton ↻) -->
+      <div id="confirmation" class="confirmation" hidden>
+        <div class="confirmation-carte" role="alertdialog" aria-modal="true" aria-labelledby="confirmation-titre" aria-describedby="confirmation-texte">
+          <h3 id="confirmation-titre">Effacer la discussion ?</h3>
+          <p id="confirmation-texte">Tous les messages de cette conversation seront supprimés, et vous pourrez choisir à nouveau votre situation.</p>
+          <div class="confirmation-boutons">
+            <button type="button" id="annuler-effacer" class="bouton-secondaire">Annuler</button>
+            <button type="button" id="confirmer-effacer" class="bouton-principal">Effacer</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <button type="button" id="lanceur" class="lanceur nouveau" aria-controls="fenetre" aria-expanded="false" aria-label="Ouvrir l'assistant des Relations Internationales">
+      <svg class="lanceur-robot" viewBox="0 0 32 32" aria-hidden="true"><use href="#robot"/></svg>
+      <svg class="lanceur-fermer" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
   </div>
+
+  <!-- Robot, utilisé par le bouton et par l'avatar -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="robot" viewBox="0 0 32 32">
+      <line x1="16" y1="3.5" x2="16" y2="8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="16" cy="3.5" r="2" fill="currentColor"/>
+      <rect x="5" y="8" width="22" height="17" rx="6" fill="currentColor"/>
+      <rect x="2" y="13" width="3" height="7" rx="1.5" fill="currentColor"/>
+      <rect x="27" y="13" width="3" height="7" rx="1.5" fill="currentColor"/>
+      <circle class="robot-oeil" cx="12" cy="16" r="2.4"/>
+      <circle class="robot-oeil" cx="20" cy="16" r="2.4"/>
+      <path class="robot-bouche" d="M12.5 20.5q3.5 2.2 7 0"/>
+      <rect x="10" y="26" width="12" height="3" rx="1.5" fill="currentColor"/>
+    </symbol>
+  </svg>
 </body>
 </html>

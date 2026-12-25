@@ -58,6 +58,8 @@ function tableau(parent, lignes) {
 /** Remplace le contenu de `cible` par le Markdown `texte` mis en forme. */
 function afficherMarkdown(cible, texte) {
   const racine = document.createDocumentFragment();
+  // Espaces insécables : « 1 350 € » ou « 7 septembre 2026 » ne sont jamais coupés en fin de ligne
+  texte = texte.replace(/(\d) (?=\d{3}(?!\d))/g, "$1\u202f").replace(/(\d) (€|\$|%|euros?\b)/g, "$1\u00a0$2");
   const lignes = texte.split("\n");
   let listes = [];        // listes ouvertes, de la moins à la plus décalée : {decalage, el}
   let paragraphe = null;

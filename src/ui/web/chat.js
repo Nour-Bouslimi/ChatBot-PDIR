@@ -1,21 +1,27 @@
-// Interface du chatbot : choix de la situation, puis conversation.
+// Chatbot : bouton flottant, fenêtre de chat, choix de la situation puis questions.
 
 const SITUATIONS = {
   entrant: {
-    titre: "🎓 Je viens étudier à Polytech Dijon",
+    choix: "🎓 Je viens étudier à Polytech Dijon",
+    titre: "Arrivée à Polytech Dijon",
     accueil: "Bienvenue ! Posez-moi vos questions sur l'admission, le visa, le logement, les frais d'inscription ou votre arrivée à Dijon.",
   },
   sortant: {
-    titre: "🌍 Je pars à l'étranger",
-    accueil: "Bonjour ! Posez-moi vos questions sur les stages et semestres à l'étranger, les bourses, les universités partenaires ou l'assurance.",
+    choix: "🌍 Je pars à l'étranger (stage ou semestre)",
+    titre: "Départ à l'étranger",
+    accueil: "Très bien ! Posez-moi vos questions sur les stages et semestres à l'étranger, les bourses, les universités partenaires ou l'assurance.",
   },
 };
+const BIENVENUE = "Bonjour 👋 Je suis l'assistant des Relations Internationales de Polytech Dijon. "
+  + "Pour chercher dans les bons documents, dites-moi d'abord votre situation :";
 const ERREUR_CONNEXION = "Je n'arrive pas à joindre le chatbot. Vérifiez qu'il est bien lancé, puis réessayez.";
 const ATTENTE_LONGUE = 90;   // secondes : au-delà, le modèle est sans doute en cours de chargement
 
-const accueil = document.getElementById("accueil");
-const conversation = document.getElementById("conversation");
-const situationChoisie = document.getElementById("situation-choisie");
+const chatbot = document.querySelector(".chatbot");
+const lanceur = document.getElementById("lanceur");
+const fenetre = document.getElementById("fenetre");
+const invitation = document.getElementById("invitation");
+const situation = document.getElementById("situation");
 const messages = document.getElementById("messages");
 const annonce = document.getElementById("annonce");
 const saisie = document.getElementById("saisie");
@@ -29,26 +35,89 @@ let enCours = null;
 // Compte les réponses avec sources, pour donner un identifiant unique à chaque ligne de source
 let numeroReponse = 0;
 
-/* ------------------------------------------------------------- choix de la situation */
+/* ------------------------------------------------------------- ouverture et fermeture */
 
-function choisirSituation(valeur) {
-  if (valeur !== publicChoisi) {   // autre situation : nouvelle conversation
-    publicChoisi = valeur;
-    messages.replaceChildren();
-    ajouterMessage("bot").textContent = SITUATIONS[valeur].accueil;
-  }
-  situationChoisie.textContent = SITUATIONS[valeur].titre;
-  accueil.hidden = true;
-  conversation.hidden = false;
-  // Sur téléphone, sélectionner le champ ouvrirait le clavier et cacherait le message d'accueil
-  (matchMedia("(pointer: fine)").matches ? champ : situationChoisie).focus();
+function ouvrir() {
+  invitation.hidden = true;
+  lanceur.classList.remove("nouveau");
+  fenetre.hidden = false;
+  chatbot.classList.add("ouvert");
+  lanceur.setAttribute("aria-expanded", "true");
+  lanceur.setAttribute("aria-label", "Fermer l'assistant");
+  if (!messages.children.length) demarrer();
+  else focusConversation();
 }
 
-function revenirAccueil() {
+function fermer() {
+  fenetre.hidden = true;
+  chatbot.classList.remove("ouvert");
+  lanceur.setAttribute("aria-expanded", "false");
+  lanceur.setAttribute("aria-label", "Ouvrir l'assistant des Relations Internationales");
+  lanceur.focus();
+}
+
+/** Sur téléphone, sélectionner le champ ouvrirait le clavier et cacherait les messages. */
+function focusConversation() {
+  const cible = publicChoisi ? champ : messages.querySelector(".choix-rapides button");
+  if (cible && matchMedia("(pointer: fine)").matches) cible.focus();
+}
+
+/* ------------------------------------------------------------- effacer la discussion (bouton ↻) */
+
+const confirmation = document.getElementById("confirmation");
+const recommencer = document.getElementById("recommencer");
+
+/** Demande confirmation seulement s'il y a quelque chose à perdre (au moins une question posée). */
+function demanderEffacement() {
+  if (!messages.querySelector(".etudiant")) {
+    demarrer();
+    return;
+  }
+  confirmation.hidden = false;
+  document.getElementById("annuler-effacer").focus();   // le choix sans risque par défaut
+}
+
+function fermerConfirmation(effacer) {
+  confirmation.hidden = true;
+  if (effacer) demarrer();
+  else recommencer.focus();
+}
+
+/* ------------------------------------------------------------- choix de la situation */
+
+/** Nouvelle conversation : message d'accueil et deux boutons de réponse rapide. */
+function demarrer() {
   enCours?.abort();
-  conversation.hidden = true;
-  accueil.hidden = false;
-  accueil.querySelector(`[data-public="${publicChoisi}"]`).focus();
+  publicChoisi = null;
+  situation.textContent = "Relations Internationales";
+  champ.value = "";
+  champ.disabled = envoyer.disabled = true;
+  champ.placeholder = "Choisissez d'abord votre situation";
+
+  const maintenant = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  messages.replaceChildren();
+  creer("p", messages, `Aujourd'hui ${maintenant}`).className = "date";
+  ajouterMessage("bot").textContent = BIENVENUE;
+  const choix = creer("div", messages);
+  choix.className = "choix-rapides";
+  for (const [valeur, s] of Object.entries(SITUATIONS)) {
+    const bouton = creer("button", choix, s.choix);
+    bouton.type = "button";
+    bouton.addEventListener("click", () => choisirSituation(valeur, choix));
+  }
+  focusConversation();
+}
+
+function choisirSituation(valeur, choix) {
+  publicChoisi = valeur;
+  choix.remove();
+  ajouterMessage("etudiant").textContent = SITUATIONS[valeur].choix;
+  ajouterMessage("bot").textContent = SITUATIONS[valeur].accueil;
+  situation.textContent = SITUATIONS[valeur].titre;
+  champ.disabled = envoyer.disabled = false;
+  champ.placeholder = "Écrivez votre question…";
+  messages.scrollTop = messages.scrollHeight;
+  focusConversation();
 }
 
 /* ------------------------------------------------------------- messages */
@@ -106,28 +175,33 @@ function lierCitations(bulle, numeros) {
       bouton.addEventListener("click", () => {
         const li = document.getElementById(prefixe + morceau);
         li.focus({ preventScroll: true });
-        li.scrollIntoView({ block: "center" });
+        li.scrollIntoView({ block: "center", behavior: "smooth" });
       });
       return bouton;
     }));
   }
 }
 
-/** Exécute `modifier`, puis reste en bas de page, sauf si l'étudiant est remonté lire plus haut. */
+/** Exécute `modifier`, puis reste en bas du chat, sauf si l'étudiant est remonté lire plus haut. */
 function enSuivantLeBas(modifier) {
-  const page = document.documentElement;
-  const enBas = page.scrollHeight - page.scrollTop - page.clientHeight < 80;
+  const enBas = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 80;
   modifier();
-  if (enBas) page.scrollTop = page.scrollHeight;
+  if (enBas) messages.scrollTop = messages.scrollHeight;
 }
 
-/** Affiche « Je cherche… » avec le temps écoulé ; renvoie la fonction qui arrête le compteur. */
+/** Trois points animés, le temps écoulé et un mot d'explication ; renvoie la fonction qui les retire. */
 function afficherAttente(bulle) {
   const debut = Date.now();
   bulle.classList.add("attente");
-  const ligne = creer("p", bulle, "Je cherche dans les documents… ");
+  const ligne = creer("p", bulle);
+  const points = creer("span", ligne);
+  points.className = "points";
+  points.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < 3; i++) creer("i", points);
+  ligne.append("Je cherche dans les documents… ");
   const compteur = creer("span", ligne);
-  const detail = creer("p", bulle, "La réponse met en général environ une minute à arriver.");
+  compteur.className = "compteur";
+  const detail = creer("p", bulle, "La réponse met en général une à deux minutes à arriver.");
   detail.className = "detail";
   const minuteur = setInterval(() => {
     const secondes = Math.round((Date.now() - debut) / 1000);
@@ -165,16 +239,21 @@ async function* evenements(question, signal) {
   }
 }
 
+function modeArreter(actif) {
+  envoyer.classList.toggle("arreter", actif);
+  envoyer.setAttribute("aria-label", actif ? "Arrêter la réponse" : "Envoyer");
+}
+
 async function poser(question) {
   const controle = new AbortController();
   enCours = controle;
-  envoyer.textContent = "Arrêter";
+  modeArreter(true);
   annonce.textContent = "Recherche en cours.";
 
   ajouterMessage("etudiant").textContent = question;
   const bulle = ajouterMessage("bot");
   const finAttente = afficherAttente(bulle);
-  document.documentElement.scrollTop = document.documentElement.scrollHeight;
+  messages.scrollTop = messages.scrollHeight;
 
   let texte = "";
   let termine = false;
@@ -210,9 +289,11 @@ async function poser(question) {
   } catch (erreur) {
     finAttente();
     if (controle.signal.aborted) {
-      if (!texte) bulle.replaceChildren();
-      creer("p", bulle, "Réponse arrêtée.").className = "detail";
-      annonce.textContent = "Réponse arrêtée.";
+      if (bulle.isConnected) {   // sinon : « nouvelle conversation », la bulle a déjà disparu
+        if (!texte) bulle.replaceChildren();
+        creer("p", bulle, "Réponse arrêtée.").className = "detail";
+        annonce.textContent = "Réponse arrêtée.";
+      }
     } else {
       console.error(erreur);
       echec(ERREUR_CONNEXION);
@@ -220,7 +301,7 @@ async function poser(question) {
   } finally {
     if (enCours === controle) {
       enCours = null;
-      envoyer.textContent = "Envoyer";
+      modeArreter(false);
     }
   }
 }
@@ -229,21 +310,39 @@ async function poser(question) {
 
 function ajusterChamp() {
   champ.style.height = "auto";
-  champ.style.height = `${champ.scrollHeight + 4}px`;   // + bordures ; hauteur maximale dans style.css
+  champ.style.height = `${champ.scrollHeight}px`;   // hauteur maximale dans style.css
 }
 
 function envoyerQuestion() {
   const question = champ.value.trim();
-  if (!question || enCours) return;
+  if (!question || enCours || !publicChoisi) return;
   champ.value = "";
   ajusterChamp();
   poser(question);
 }
 
-for (const carte of accueil.querySelectorAll("[data-public]")) {
-  carte.addEventListener("click", () => choisirSituation(carte.dataset.public));
-}
-document.getElementById("changer").addEventListener("click", revenirAccueil);
+lanceur.addEventListener("click", () => (fenetre.hidden ? ouvrir() : fermer()));
+document.getElementById("fermer").addEventListener("click", fermer);
+recommencer.addEventListener("click", demanderEffacement);
+document.getElementById("annuler-effacer").addEventListener("click", () => fermerConfirmation(false));
+document.getElementById("confirmer-effacer").addEventListener("click", () => fermerConfirmation(true));
+confirmation.addEventListener("click", (e) => {
+  if (e.target === confirmation) fermerConfirmation(false);   // clic à côté de la carte = annuler
+});
+document.getElementById("ouvrir-invitation").addEventListener("click", ouvrir);
+document.getElementById("fermer-invitation").addEventListener("click", () => { invitation.hidden = true; });
+fenetre.addEventListener("keydown", (e) => {
+  if (!confirmation.hidden) {
+    if (e.key === "Escape") fermerConfirmation(false);
+    if (e.key === "Tab") {   // le clavier reste dans la confirmation tant qu'elle est ouverte
+      const [premier, dernier] = confirmation.querySelectorAll("button");
+      if (e.shiftKey && document.activeElement === premier) { e.preventDefault(); dernier.focus(); }
+      else if (!e.shiftKey && document.activeElement === dernier) { e.preventDefault(); premier.focus(); }
+    }
+    return;
+  }
+  if (e.key === "Escape") fermer();
+});
 
 champ.addEventListener("input", ajusterChamp);
 champ.addEventListener("keydown", (e) => {
@@ -255,6 +354,9 @@ champ.addEventListener("keydown", (e) => {
 });
 saisie.addEventListener("submit", (e) => {
   e.preventDefault();
-  if (enCours) enCours.abort();   // le bouton affiche « Arrêter »
+  if (enCours) enCours.abort();   // pendant une réponse, le bouton sert à l'arrêter
   else envoyerQuestion();
 });
+
+// Petite bulle d'invitation à côté du bouton, peu après l'arrivée sur la page
+setTimeout(() => { if (fenetre.hidden) invitation.hidden = false; }, 1500);

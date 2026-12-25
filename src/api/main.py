@@ -116,5 +116,15 @@ def health() -> JSONResponse:
     return JSONResponse({"status": "ok" if ok else "error", **checks}, status_code=200 if ok else 503)
 
 
+class WebFiles(StaticFiles):
+    """Fichiers de l'interface, revérifiés à chaque chargement (Cache-Control: no-cache) : sans cela,
+    le navigateur peut garder une ancienne version de chat.js ou style.css après une mise à jour."""
+
+    def file_response(self, *args, **kwargs):
+        response = super().file_response(*args, **kwargs)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
 # À la fin du fichier : « / » capte toutes les adresses qui ne sont pas une route ci-dessus
-app.mount("/", StaticFiles(directory=WEB_DIR, html=True), name="ui")
+app.mount("/", WebFiles(directory=WEB_DIR, html=True), name="ui")
