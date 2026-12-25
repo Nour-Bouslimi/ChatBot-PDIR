@@ -123,4 +123,4 @@ Le système est évalué sur un jeu de 61 questions réelles (`eval/questions.ya
 
 ## Équipe
 
-Projet réalisé par Nour [Nom de famille], Ahmad Itani et Meina El Khattat, dans le cadre du projet de 4e année à Polytech Dijon (tuteur : M. Sami Ferdjani).
+Projet réalisé par Nour El Houda Bouslimi, Ahmad Itani et Meina El Khattat, dans le cadre du projet de 4e année à Polytech Dijon (tuteur : M. Sami Ferdjani).
