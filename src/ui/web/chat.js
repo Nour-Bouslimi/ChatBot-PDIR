@@ -4,16 +4,23 @@ const SITUATIONS = {
   entrant: {
     choix: "🎓 Je viens étudier à Polytech Dijon",
     titre: "Arrivée à Polytech Dijon",
-    accueil: "Bienvenue ! Posez-moi vos questions sur l'admission, le visa, le logement, les frais d'inscription ou votre arrivée à Dijon.",
+    accueil: "Bienvenue ! Posez-moi vos questions sur l'admission, le visa, le logement, les frais d'inscription ou votre arrivée à Dijon.\n\n"
+      + "*You can also ask your questions in English.*",
   },
   sortant: {
     choix: "🌍 Je pars à l'étranger (stage ou semestre)",
     titre: "Départ à l'étranger",
-    accueil: "Très bien ! Posez-moi vos questions sur les stages et semestres à l'étranger, les bourses, les universités partenaires ou l'assurance.",
+    accueil: "Très bien ! Posez-moi vos questions sur les stages et semestres à l'étranger, les bourses, les universités partenaires ou l'assurance.\n\n"
+      + "*You can also ask your questions in English.*",
   },
 };
 const BIENVENUE = "Bonjour 👋 Je suis l'assistant des Relations Internationales de Polytech Dijon. "
   + "Pour chercher dans les bons documents, dites-moi d'abord votre situation :";
+// Textes autour d'une réponse, dans la langue de la réponse (result.language, voir src/rag/language.py)
+const TEXTES = {
+  fr: { sources: "Sources", consultes: "Documents consultés", voir: "Voir la source", reponse: "Réponse : " },
+  en: { sources: "Sources", consultes: "Documents consulted", voir: "See source", reponse: "Answer: " },
+};
 const ERREUR_CONNEXION = "Je n'arrive pas à joindre le chatbot. Vérifiez qu'il est bien lancé, puis réessayez.";
 const ATTENTE_LONGUE = 90;   // secondes : au-delà, le modèle est sans doute en cours de chargement
 
@@ -112,7 +119,7 @@ function choisirSituation(valeur, choix) {
   publicChoisi = valeur;
   choix.remove();
   ajouterMessage("etudiant").textContent = SITUATIONS[valeur].choix;
-  ajouterMessage("bot").textContent = SITUATIONS[valeur].accueil;
+  afficherMarkdown(ajouterMessage("bot"), SITUATIONS[valeur].accueil);
   situation.textContent = SITUATIONS[valeur].titre;
   champ.disabled = envoyer.disabled = false;
   champ.placeholder = "Écrivez votre question…";
@@ -130,16 +137,16 @@ function ajouterMessage(auteur) {
 }
 
 /** Liste des documents sous la réponse. Les numéros [1], [2]… du texte mènent à la ligne correspondante. */
-function afficherSources(bulle, sources) {
+function afficherSources(bulle, sources, textes) {
   if (!sources.length) return;
   const numerotees = sources[0].number !== null;
   numeroReponse += 1;
 
-  if (numerotees) lierCitations(bulle, new Set(sources.map((s) => s.number)));
+  if (numerotees) lierCitations(bulle, new Set(sources.map((s) => s.number)), textes.voir);
 
   const bloc = creer("section", bulle);
   bloc.className = "sources";
-  creer("h2", bloc, numerotees ? "Sources" : "Documents consultés");
+  creer("h2", bloc, numerotees ? textes.sources : textes.consultes);
   const liste = creer("ul", bloc);
   for (const source of sources) {
     const li = creer("li", liste);
@@ -156,7 +163,7 @@ function afficherSources(bulle, sources) {
 }
 
 /** Remplace chaque [n] du texte par un bouton qui montre la source n. */
-function lierCitations(bulle, numeros) {
+function lierCitations(bulle, numeros, voir) {
   const textes = [];
   const parcours = document.createTreeWalker(bulle, NodeFilter.SHOW_TEXT);
   while (parcours.nextNode()) textes.push(parcours.currentNode);
@@ -171,7 +178,7 @@ function lierCitations(bulle, numeros) {
       const bouton = creer("button", null, `[${morceau}]`);
       bouton.type = "button";
       bouton.className = "citation";
-      bouton.setAttribute("aria-label", `Voir la source ${morceau}`);
+      bouton.setAttribute("aria-label", `${voir} ${morceau}`);
       bouton.addEventListener("click", () => {
         const li = document.getElementById(prefixe + morceau);
         li.focus({ preventScroll: true });
@@ -277,8 +284,11 @@ async function poser(question) {
         termine = true;
         enSuivantLeBas(() => {
           afficherMarkdown(bulle, evenement.result.answer);   // le texte final fait foi
-          annonce.textContent = `Réponse : ${bulle.textContent}`;
-          afficherSources(bulle, evenement.result.sources);
+          const langue = evenement.result.language === "en" ? "en" : "fr";
+          const textes = TEXTES[langue];
+          bulle.lang = langue;   // lecteurs d'écran : prononciation anglaise pour une réponse en anglais
+          annonce.textContent = textes.reponse + bulle.textContent;
+          afficherSources(bulle, evenement.result.sources, textes);
         });
       } else if (evenement.event === "error") {
         termine = true;

@@ -182,7 +182,10 @@ def chunks_from_web(src: dict, data: dict, size: int, overlap: int) -> list[dict
 def wide_table_texts(text: str, note: str = "", examples: dict | None = None) -> list[str]:
     """Réécrit un tableau large (≥ WIDE_TABLE colonnes) en phrases, un texte par valeur de la 1re colonne
     (ex. un par groupe de pays) : dans un tableau de 8 colonnes, le LLM se trompe de ligne ou de colonne.
-        - Étudiant non boursier Crous : 1 300 € (sans complément Inclusion) ; 1 800 € (avec complément…)
+    Une ligne par montant, avec son intitulé complet : avec plusieurs montants sur une ligne, le LLM
+    en oubliait ou les mélangeait.
+        - Étudiant non boursier Crous, sans complément Inclusion : 1 350 €
+        - Étudiant non boursier Crous, avec complément Inclusion : 2 100 €
     note, examples : `table_notes` et `group_examples` de sources.yaml (mots employés par les étudiants).
     Retourne [text] si le tableau n'est pas large."""
     lines = [l for l in text.splitlines() if l.strip()]
@@ -208,12 +211,11 @@ def wide_table_texts(text: str, note: str = "", examples: dict | None = None) ->
         out = [l for l in (note, title, f"Pays : {countries}.") if l]
         for row in (r for r in body if r[0] == group):
             out.append(f"\n{row[1]} :")
-            profiles: dict[str, list[str]] = {}   # « Étudiant boursier Crous – Avec complément » → profil, précision
             for h, value in zip(header[2:], row[2:]):
-                profile, _, detail = h.partition(" – ")
+                profile, _, detail = h.partition(" – ")   # « Étudiant boursier Crous – Avec complément » → profil, précision
                 detail = detail.replace(" – ", ", ")
-                profiles.setdefault(profile, []).append(f"{value} ({detail[:1].lower()}{detail[1:]})" if detail else value)
-            out += [f"- {profile} : {' ; '.join(values)}" for profile, values in profiles.items()]
+                label = f"{profile}, {detail[:1].lower()}{detail[1:]}" if detail else profile
+                out.append(f"- {label} : {value.strip()}")
         texts.append("\n".join(out + [""] + footnotes))
     return texts
 

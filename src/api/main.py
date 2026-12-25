@@ -1,6 +1,6 @@
 """API du chatbot, appelée par l'interface web.
 
-    POST /ask         {"question", "public"} -> {"answer", "sources", "found", "type"}   (appelle answer())
+    POST /ask         {"question", "public"} -> {"answer", "sources", "found", "type", "language"}   (appelle answer())
     POST /ask/stream  même requête, réponse au fur et à mesure (appelle answer_stream())
     GET  /health      Ollama répond, modèles présents, index construit
     GET  /            interface web (fichiers de src/ui/web/)
@@ -61,6 +61,7 @@ class Answer(BaseModel):
     sources: list[Source]
     found: bool
     type: Literal["answer", "greeting", "out_of_scope", "not_found"]
+    language: Literal["fr", "en"] = Field(default="fr", description="langue de la question, et donc de la réponse")
 
 
 @lru_cache(maxsize=1)
